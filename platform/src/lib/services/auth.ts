@@ -8,7 +8,7 @@ import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
 import { applyReferral, getSettings } from "@/lib/loyalty";
-import { generateMemberCode } from "@/lib/member";
+import { generateMemberCode, normalizePhone } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
@@ -70,7 +70,7 @@ export async function registerPatient(input: RegisterInput, ctx: ActionContext):
             email: input.email,
             passwordHash,
             fullName: input.fullName,
-            phone: input.phone,
+            phone: input.phone ? (normalizePhone(input.phone) ?? input.phone) : input.phone,
             role: "PATIENT",
             joinedVia: "registration",
             memberCode: generateMemberCode(),

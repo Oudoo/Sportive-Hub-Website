@@ -15,13 +15,23 @@ export const metadata: Metadata = { title: "Join" };
 type Params = Record<string, string | string[] | undefined>;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
+/** Where to go after joining: only the member's own portal, e.g. a room check-in they scanned before joining. */
+function safePortalNext(value: string | undefined): string | undefined {
+  return value && value.startsWith("/portal/") && !/\/\/|\\|\.\./.test(value) ? value : undefined;
+}
+
 /**
  * /join?ref=SPORT-ABC123&source=painmap&focus=knee — the passwordless sign-up.
  * The website, the pain map, the counter QR and referral links all land here.
+ * Members who are already signed in go to their wallet. Staff see the page as a
+ * preview (the reception QR and the "Try it" button land here), with joining turned
+ * off so their staff session on this device is not replaced by a member's.
  */
 export default async function JoinPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [params, cookieStore, user, settings] = await Promise.all([searchParams, cookies(), getSessionUser(), getSettings()]);
-  if (user) redirect(homeFor(user));
+  const next = safePortalNext(one(params.next));
+  if (user && user.role === "PATIENT") redirect(next ?? homeFor(user));
+  const staffPreview = user ? { name: user.fullName, home: homeFor(user) } : undefined;
 
   const candidate = one(params.ref) ?? cookieStore.get(REFERRAL_COOKIE)?.value;
   const ref = candidate && REFERRAL_CODE_PATTERN.test(normalizeReferralCode(candidate)) ? normalizeReferralCode(candidate) : undefined;
@@ -34,19 +44,36 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
   return (
     <AuthShell
-      title="Join Sportive Hub rewards"
-      lede="Your name and mobile number. That's it: your wallet opens right away, with points for every visit, a stamp card and partner perks."
+      title={
+        <>
+          Join Sportive Hub rewards
+          <span className="ar mt-1 block text-xl font-semibold" lang="ar" dir="rtl">
+            انضم لمكافآت سبورتيف هب
+          </span>
+        </>
+      }
+      lede={
+        <>
+          Your name and mobile number. That&apos;s it: your wallet opens right away, with points for every visit, a stamp card and partner perks.
+          <span className="ar mt-1 block" lang="ar" dir="rtl">
+            اسمك ورقم موبايلك بس، ومحفظتك هتفتح على طول: نقاط مع كل زيارة، كارت أختام وخصومات من شركائنا.
+          </span>
+        </>
+      }
       footer={
         <>
           Already a member?{" "}
-          <Link href="/login" className="underline underline-offset-4">
+          <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="underline underline-offset-4">
             Sign in
           </Link>{" "}
           or ask the front desk for your wallet link.
+          <span className="ar mt-1 block" lang="ar" dir="rtl">
+            عضو بالفعل؟ اطلب لينك محفظتك من الاستقبال.
+          </span>
         </>
       }
     >
-      <JoinForm referralCode={ref} source={source} focusArea={focus} branch={branch} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
+      <JoinForm referralCode={ref} source={source} focusArea={focus} branch={branch} next={next} staffPreview={staffPreview} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
     </AuthShell>
   );
 }

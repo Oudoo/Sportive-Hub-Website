@@ -32,21 +32,37 @@ export function generatePartnerCode(): string {
   return "PT-" + randomCode(8);
 }
 
+/** What to show when a number does not parse. Bilingual: the reception poster is. */
+export const PHONE_HELP = "Enter a valid mobile number, e.g. 010 1234 5678 (outside Egypt, start with + and the country code) · اكتب رقم موبايل صحيح، مثلاً 010 1234 5678";
+
+/** Arabic-Indic (٠-٩) and Persian (۰-۹) digits, as Arabic phone keyboards type them, to 0-9. */
+export function westernDigits(raw: string): string {
+  return raw.replace(/[٠-٩۰-۹]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+}
+
 /**
- * Normalises a phone number to E.164. Egyptian mobiles are the common case:
- * "010 1234 5678", "0101-234-5678" and "+20 101 234 5678" all become "+201012345678".
- * Other countries are kept as typed, digits only, with a leading "+".
+ * Normalises a phone number to E.164. Egyptian mobiles are the common case, however
+ * they are typed: "010 1234 5678", "٠١٠ ١٢٣٤ ٥٦٧٨", "+20 10 1234 5678", "+20 010 1234 5678",
+ * "0020 10 1234 5678" and "20 10 1234 5678" all become "+201012345678".
+ * Other countries need their code ("+971 50…" or "00971 50…"). Anything else is null.
  */
 export function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/[^\d+]/g, "");
-  if (!digits) return null;
-  let number = digits.startsWith("+") ? digits.slice(1) : digits;
-  number = number.replace(/\D/g, "");
-  if (number.startsWith("0020")) number = number.slice(4);
-  else if (number.startsWith("20") && number.length === 12) {
-    /* already +20 without the plus */
-  } else if (number.startsWith("0") && number.length === 11) number = "20" + number.slice(1);
-  else if (number.length === 10 && number.startsWith("1")) number = "20" + number;
+  const text = westernDigits(raw);
+  let number = text.replace(/\D/g, "");
+  if (!number) return null;
+  // A "+" before the first digit, even after a bracket or the invisible direction marks WhatsApp pastes.
+  let international = /^\D*\+/.test(text);
+  if (!international && number.startsWith("00")) {
+    number = number.slice(2);
+    international = true;
+  }
+  if (number.startsWith("200") && number.length === 13) number = "20" + number.slice(3); // +20 010…: the 0 is the trunk prefix
+  else if (!international && number.startsWith("0") && number.length === 11) number = "20" + number.slice(1); // 010…
+  else if (!international && number.startsWith("1") && number.length === 10) number = "20" + number; // 10…
+  else if (!international && !(number.startsWith("20") && number.length === 12)) return null; // no country code and not Egyptian
   if (number.length < 8 || number.length > 15) return null;
   return "+" + number;
 }

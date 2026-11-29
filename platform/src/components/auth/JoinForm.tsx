@@ -6,8 +6,42 @@ import { api, ApiError } from "@/components/api";
 import { Alert, Button, Field, Input, Select, cx } from "@/components/ui";
 import { BRANCH_LABELS, FOCUS_AREAS, FOCUS_AREA_LABELS, type FocusArea, type JoinSource } from "@/lib/format";
 
-/** Name + mobile number. The member is signed in straight away and lands on their wallet. */
-export function JoinForm({ referralCode, source, focusArea: initialFocus, branch, painMapPoints, welcomePoints }: { referralCode?: string; source?: JoinSource; focusArea?: FocusArea; branch?: keyof typeof BRANCH_LABELS; painMapPoints: number; welcomePoints: number }) {
+/** A label with its Arabic, as on the reception poster. */
+function Bi({ en, ar }: { en: string; ar: string }) {
+  return (
+    <>
+      {en}
+      <span className="ar ms-2 normal-case tracking-normal" lang="ar">
+        {ar}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Name + mobile number. The member is signed in straight away and lands on their wallet,
+ * or on `next` (a room check-in they scanned before joining).
+ * `staffPreview`: a staff member is signed in on this device, so joining is turned off.
+ */
+export function JoinForm({
+  referralCode,
+  source,
+  focusArea: initialFocus,
+  branch,
+  next,
+  staffPreview,
+  painMapPoints,
+  welcomePoints,
+}: {
+  referralCode?: string;
+  source?: JoinSource;
+  focusArea?: FocusArea;
+  branch?: keyof typeof BRANCH_LABELS;
+  next?: string;
+  staffPreview?: { name: string; home: string };
+  painMapPoints: number;
+  welcomePoints: number;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -16,6 +50,7 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, branch
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (staffPreview) return;
     setPending(true);
     setError(null);
     const form = new FormData(event.currentTarget);
@@ -32,7 +67,7 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, branch
           source: source ?? "join",
         },
       });
-      router.push(result.redirectTo || "/portal/wallet");
+      router.push(next ?? (result.redirectTo || "/portal/wallet"));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not create your membership. Try again."));
@@ -42,19 +77,30 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, branch
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
+      {staffPreview && (
+        <Alert tone="warn">
+          Preview: you are signed in as {staffPreview.name} (staff), so this is exactly what clients see, with joining turned off to keep your staff session. To try a real sign-up, open this link in a private window or on a phone that is not signed in.{" "}
+          <a href={staffPreview.home} className="underline underline-offset-4">
+            Back to the dashboard
+          </a>
+        </Alert>
+      )}
+      {next?.includes("checkin=") && !error && <Alert tone="info">Join now and your check-in opens right after. · انضم دلوقتي وبعدها هتسجل وصولك على طول.</Alert>}
       {error && error.issues.length === 0 && <Alert tone="bad">{error.message}</Alert>}
       {source === "painmap" && painMapPoints > 0 && !error && <Alert tone="good">Movement starter bonus: {painMapPoints} points land in your wallet the moment you join.</Alert>}
       {referralCode && !error && <Alert tone="good">A friend invited you: {welcomePoints} welcome points when you join.</Alert>}
 
-      <Field label="Your name" htmlFor="fullName" error={error?.field("fullName")}>
+      <Field label={<Bi en="Your name" ar="اسمك" />} htmlFor="fullName" error={error?.field("fullName")}>
         <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} />
       </Field>
-      <Field label="Mobile number" htmlFor="phone" error={error?.field("phone")} hint="The number you use on WhatsApp. Your wallet link comes there.">
+      <Field label={<Bi en="Mobile number" ar="رقم الموبايل" />} htmlFor="phone" error={error?.field("phone")} hint={<Bi en="The number you use on WhatsApp. Your wallet link comes there." ar="رقم الواتساب، لينك محفظتك هيوصلك عليه." />}>
         <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="010 1234 5678" required />
       </Field>
 
       <div className="grid gap-1.5">
-        <span className="text-xs uppercase tracking-[0.12em] text-olive">What are you working on? (optional)</span>
+        <span className="text-xs uppercase tracking-[0.12em] text-olive">
+          <Bi en="What are you working on? (optional)" ar="بتشتغل على إيه؟ (اختياري)" />
+        </span>
         <div className="flex flex-wrap gap-1.5">
           {FOCUS_AREAS.map((area) => (
             <button
@@ -70,9 +116,9 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, branch
         </div>
       </div>
 
-      <Field label="Your branch" htmlFor="preferredBranch" error={error?.field("preferredBranch")}>
+      <Field label={<Bi en="Your branch" ar="الفرع" />} htmlFor="preferredBranch" error={error?.field("preferredBranch")}>
         <Select id="preferredBranch" name="preferredBranch" defaultValue={branch ?? ""}>
-          <option value="">Either</option>
+          <option value="">Either · أي فرع</option>
           {Object.entries(BRANCH_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -92,14 +138,19 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, branch
         </div>
       ) : (
         <button type="button" onClick={() => setMoreOpen(true)} className="justify-self-start text-sm text-olive underline underline-offset-4">
-          Have a referral code or want to add an email?
+          <Bi en="Have a referral code or want to add an email?" ar="معاك كود دعوة أو عايز تضيف إيميل؟" />
         </button>
       )}
 
-      <Button type="submit" disabled={pending}>
-        {pending ? "Opening your wallet…" : "Join & open my wallet"}
+      <Button type="submit" disabled={pending || !!staffPreview}>
+        {pending ? "Opening your wallet… · جاري فتح محفظتك" : staffPreview ? "Join & open my wallet (preview)" : <Bi en="Join & open my wallet" ar="انضم وافتح محفظتك" />}
       </Button>
-      <p className="text-center text-xs text-olive">No password needed. By joining you agree to receive messages about your sessions and rewards.</p>
+      <p className="text-center text-xs text-olive">
+        No password needed. By joining you agree to receive messages about your sessions and rewards.
+        <span className="ar mt-0.5 block" lang="ar" dir="rtl">
+          من غير باسورد. بانضمامك بتوافق إنك تستلم رسايل عن جلساتك ومكافآتك.
+        </span>
+      </p>
     </form>
   );
 }

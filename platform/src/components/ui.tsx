@@ -81,7 +81,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 }
 
 /** A labelled form control with an optional inline error. */
-export function Field({ label, htmlFor, error, hint, children }: { label: string; htmlFor?: string; error?: string; hint?: ReactNode; children: ReactNode }) {
+export function Field({ label, htmlFor, error, hint, children }: { label: ReactNode; htmlFor?: string; error?: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor={htmlFor} className="text-xs uppercase tracking-[0.12em] text-olive">

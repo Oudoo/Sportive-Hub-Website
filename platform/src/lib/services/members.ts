@@ -7,7 +7,7 @@ import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
 import { applyReferral, getSettings, recordPoints } from "@/lib/loyalty";
-import { generateMemberCode, normalizePhone } from "@/lib/member";
+import { PHONE_HELP, generateMemberCode, normalizePhone } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
@@ -27,7 +27,7 @@ const MEMBER_LINK_SECONDS = 365 * 24 * 60 * 60;
  */
 export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<{ user: SafeUser; link: string }> {
   const phone = normalizePhone(input.phone);
-  if (!phone) throw new HttpError(422, "Validation failed", [{ path: "phone", message: "Enter a valid mobile number, e.g. 010 1234 5678" }]);
+  if (!phone) throw new HttpError(422, "Validation failed", [{ path: "phone", message: PHONE_HELP }]);
 
   const [settings, byPhone, byEmail] = await Promise.all([
     getSettings(),
@@ -35,8 +35,8 @@ export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<
     input.email ? prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }) : null,
   ]);
   if (byPhone) {
-    throw new HttpError(409, "This number is already a member. Ask the front desk for your wallet link, or sign in with your email.", [
-      { path: "phone", message: "Already a member" },
+    throw new HttpError(409, "This number is already a member. Ask the front desk to send your wallet link on WhatsApp. · الرقم ده مسجل عندنا بالفعل، اطلب لينك المحفظة من الاستقبال.", [
+      { path: "phone", message: "Already a member · مسجل بالفعل" },
     ]);
   }
   if (byEmail) throw new HttpError(409, "This email is already registered. Sign in instead.", [{ path: "email", message: "Already registered" }]);
