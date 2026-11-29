@@ -33,7 +33,8 @@ export function generatePartnerCode(): string {
 }
 
 /** What to show when a number does not parse. Bilingual: the reception poster is. */
-export const PHONE_HELP = "Enter a valid mobile number, e.g. 010 1234 5678 (outside Egypt, start with + and the country code) · اكتب رقم موبايل صحيح، مثلاً 010 1234 5678";
+export const PHONE_HELP =
+  "Enter a valid mobile number, e.g. 010 1234 5678 (outside Egypt, start with + and the country code) · اكتب رقم موبايل صحيح، مثلاً \u2066010 1234 5678\u2069 (لو الرقم من بره مصر، ابدأ بـ + وكود الدولة)";
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits, as Arabic phone keyboards type them, to 0-9. */
 export function westernDigits(raw: string): string {

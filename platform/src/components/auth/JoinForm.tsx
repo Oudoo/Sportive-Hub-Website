@@ -3,18 +3,31 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/components/api";
-import { Alert, Button, Field, Input, Select, cx } from "@/components/ui";
+import { Alert, BiText, Button, Field, Input, Select, cx } from "@/components/ui";
 import { BRANCH_LABELS, FOCUS_AREAS, FOCUS_AREA_LABELS, type FocusArea, type JoinSource } from "@/lib/format";
 
-/** A label with its Arabic, as on the reception poster. */
-function Bi({ en, ar }: { en: string; ar: string }) {
+/**
+ * English with its Arabic, as on the reception poster. "row": a short label, English on the
+ * left and Arabic on the right. "stack": longer text, the Arabic on its own right-aligned line.
+ */
+function Bi({ en, ar, layout = "row" }: { en: string; ar: string; layout?: "row" | "stack" }) {
+  if (layout === "stack") {
+    return (
+      <>
+        <span className="block">{en}</span>
+        <span className="ar mt-0.5 block normal-case tracking-normal" lang="ar" dir="rtl">
+          {ar}
+        </span>
+      </>
+    );
+  }
   return (
-    <>
-      {en}
-      <span className="ar ms-2 normal-case tracking-normal" lang="ar">
+    <span className="flex items-baseline justify-between gap-3">
+      <span>{en}</span>
+      <span className="ar shrink-0 text-[13px] normal-case tracking-normal" lang="ar" dir="rtl">
         {ar}
       </span>
-    </>
+    </span>
   );
 }
 
@@ -85,15 +98,23 @@ export function JoinForm({
           </a>
         </Alert>
       )}
-      {next?.includes("checkin=") && !error && <Alert tone="info">Join now and your check-in opens right after. · انضم دلوقتي وبعدها هتسجل وصولك على طول.</Alert>}
-      {error && error.issues.length === 0 && <Alert tone="bad">{error.message}</Alert>}
+      {next?.includes("checkin=") && !error && (
+        <Alert tone="info">
+          <BiText text="Join now and your check-in opens right after. · انضم دلوقتي وبعدها هتسجل وصولك على طول." />
+        </Alert>
+      )}
+      {error && (error.issues.length === 0 || error.status === 409) && (
+        <Alert tone="bad">
+          <BiText text={error.message} />
+        </Alert>
+      )}
       {source === "painmap" && painMapPoints > 0 && !error && <Alert tone="good">Movement starter bonus: {painMapPoints} points land in your wallet the moment you join.</Alert>}
       {referralCode && !error && <Alert tone="good">A friend invited you: {welcomePoints} welcome points when you join.</Alert>}
 
       <Field label={<Bi en="Your name" ar="اسمك" />} htmlFor="fullName" error={error?.field("fullName")}>
         <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} />
       </Field>
-      <Field label={<Bi en="Mobile number" ar="رقم الموبايل" />} htmlFor="phone" error={error?.field("phone")} hint={<Bi en="The number you use on WhatsApp. Your wallet link comes there." ar="رقم الواتساب، لينك محفظتك هيوصلك عليه." />}>
+      <Field label={<Bi en="Mobile number" ar="رقم الموبايل" />} htmlFor="phone" error={error?.field("phone")} hint={<Bi layout="stack" en="The number you use on WhatsApp. Your wallet link comes there." ar="رقم الواتساب، لينك محفظتك هيوصلك عليه." />}>
         <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="010 1234 5678" required />
       </Field>
 
@@ -137,13 +158,24 @@ export function JoinForm({
           </Field>
         </div>
       ) : (
-        <button type="button" onClick={() => setMoreOpen(true)} className="justify-self-start text-sm text-olive underline underline-offset-4">
-          <Bi en="Have a referral code or want to add an email?" ar="معاك كود دعوة أو عايز تضيف إيميل؟" />
+        <button type="button" onClick={() => setMoreOpen(true)} className="w-full text-start text-sm text-olive underline underline-offset-4">
+          <Bi layout="stack" en="Have a referral code or want to add an email?" ar="معاك كود دعوة أو عايز تضيف إيميل؟" />
         </button>
       )}
 
       <Button type="submit" disabled={pending || !!staffPreview}>
-        {pending ? "Opening your wallet… · جاري فتح محفظتك" : staffPreview ? "Join & open my wallet (preview)" : <Bi en="Join & open my wallet" ar="انضم وافتح محفظتك" />}
+        {pending ? (
+          "Opening your wallet…"
+        ) : staffPreview ? (
+          "Join & open my wallet (preview)"
+        ) : (
+          <span className="grid gap-0.5 leading-tight">
+            <span>Join &amp; open my wallet</span>
+            <span className="ar text-[13px] normal-case tracking-normal" lang="ar">
+              انضم وافتح محفظتك
+            </span>
+          </span>
+        )}
       </Button>
       <p className="text-center text-xs text-olive">
         No password needed. By joining you agree to receive messages about your sessions and rewards.

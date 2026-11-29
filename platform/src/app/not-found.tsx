@@ -27,7 +27,10 @@ export default function NotFound() {
       }
       footer={
         <>
-          Need a hand? Ask the front desk. · محتاج مساعدة؟ اسأل الاستقبال.
+          Need a hand? Ask the front desk.
+          <span className="ar mt-1 block" lang="ar" dir="rtl">
+            محتاج مساعدة؟ اسأل الاستقبال.
+          </span>
         </>
       }
     >

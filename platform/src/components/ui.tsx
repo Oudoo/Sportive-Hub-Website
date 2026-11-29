@@ -80,6 +80,30 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea {...props} className={cx(fieldStyles, "min-h-28", className)} />;
 }
 
+/**
+ * "English · عربي" messages from the API: each language on its own line, the Arabic right to
+ * left, so a phone number or punctuation is not reordered by the mixed direction.
+ */
+export function BiText({ text }: { text: string }) {
+  const arabic = /[\u0600-\u06FF]/;
+  if (!arabic.test(text) || !text.includes(" · ")) return <>{text}</>;
+  return (
+    <>
+      {text.split(" · ").map((part, i) =>
+        arabic.test(part) ? (
+          <span key={i} className="ar block" lang="ar" dir="rtl">
+            {part}
+          </span>
+        ) : (
+          <span key={i} className="block">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** A labelled form control with an optional inline error. */
 export function Field({ label, htmlFor, error, hint, children }: { label: ReactNode; htmlFor?: string; error?: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -88,7 +112,13 @@ export function Field({ label, htmlFor, error, hint, children }: { label: ReactN
         {label}
       </label>
       {children}
-      {error ? <p className="text-sm text-red-800">{error}</p> : hint ? <p className="text-sm text-olive/80">{hint}</p> : null}
+      {error ? (
+        <p className="text-sm text-red-800">
+          <BiText text={error} />
+        </p>
+      ) : hint ? (
+        <p className="text-sm text-olive/80">{hint}</p>
+      ) : null}
     </div>
   );
 }
