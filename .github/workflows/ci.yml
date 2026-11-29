@@ -1,5 +1,5 @@
 # Runs on every push and pull request: dependency audit, lint, types and a production build
-# of the platform app. The static site needs no build.
+# of the platform app, then the end-to-end suites. The static site needs no build.
 name: CI
 
 on:
@@ -43,3 +43,65 @@ jobs:
         env:
           AUTH_SECRET: ci-only-secret-at-least-32-characters-long
           APP_URL: https://admin.sportive-hub.com
+
+  # The member sign-up, loyalty, security, page, role-walkthrough and accessibility suites
+  # (platform/e2e) against a production build and a throwaway MariaDB. Test-only credentials.
+  e2e:
+    name: End-to-end (sign-up, loyalty, security, roles, accessibility)
+    runs-on: ubuntu-latest
+    needs: platform
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only-root
+          MARIADB_DATABASE: sportive_ci
+          MARIADB_USER: sportive
+          MARIADB_PASSWORD: ci-only-db
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    defaults:
+      run:
+        working-directory: platform
+    env:
+      DATABASE_URL: mysql://sportive:ci-only-db@127.0.0.1:3306/sportive_ci
+      AUTH_SECRET: ci-only-secret-at-least-32-characters-long
+      APP_URL: http://localhost:3100
+      ADMIN_EMAIL: admin@example.test
+      ADMIN_PASSWORD: Ci-Admin-Password-2026!
+      ADMIN_NAME: CI Admin
+      SEED_DEMO: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Migrate and seed the test database
+        run: npx prisma generate && npx prisma migrate deploy && npx prisma db seed
+
+      - name: Build
+        run: npx next build --webpack
+
+      - name: Install the test browser and axe-core
+        run: npm i --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2 && npx playwright install --with-deps chromium
+
+      - name: Run the suites
+        run: bash e2e/run.sh
+
+      - name: Keep the screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: platform/e2e-artifacts
+          retention-days: 14
