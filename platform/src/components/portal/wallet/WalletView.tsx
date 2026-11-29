@@ -43,7 +43,7 @@ function Section({ title, hint, children, action }: { title: string; hint?: stri
 
 const primary = buttonClass("primary", "border-emerald bg-emerald text-mist hover:border-leaf hover:bg-leaf");
 const secondary = buttonClass("secondary", "border-mist/30 text-mist hover:border-mist");
-const ghost = buttonClass("ghost", "px-2 text-mist/70 hover:text-mist");
+const ghost = buttonClass("ghost", "px-2 text-mist/80! hover:text-mist!");
 
 export function WalletView({ data, prefill }: { data: WalletJson; prefill: CheckInPrefill | null }) {
   const router = useRouter();
@@ -228,7 +228,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
               </ul>
             )}
             {data.recentPacks.length > 0 && (
-              <ul className="mt-3 grid gap-1 text-xs text-mist/50">
+              <ul className="mt-3 grid gap-1 text-xs text-mist/75">
                 {data.recentPacks.map((pack) => (
                   <li key={pack.id}>
                     {pack.name} · {pack.usedSessions}/{pack.totalSessions} used · {pack.status === "COMPLETED" ? "finished" : "expired"}
@@ -280,7 +280,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                     </div>
                   </div>
                   {reward.blocker ? (
-                    <span className="shrink-0 text-right text-xs text-mist/50">{reward.blocker}</span>
+                    <span className="shrink-0 text-right text-xs text-mist/75">{reward.blocker}</span>
                   ) : (
                     <button type="button" disabled={busy !== null} onClick={() => redeem(reward)} className={buttonClass("primary", "min-h-8 shrink-0 border-emerald bg-emerald px-3 text-mist hover:border-leaf hover:bg-leaf")}>
                       {busy === reward.id ? "…" : "Redeem"}
@@ -314,7 +314,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                       {offer.description && <p className={cx("mt-1 text-xs", claimed?.status === "ACTIVE" ? "text-ink/70" : "text-mist/60")}>{offer.description}</p>}
                       <div className="mt-auto pt-3">
                         {offer.blocker && !claimed ? (
-                          <span className="text-xs text-mist/50">{state}</span>
+                          <span className="text-xs text-mist/75">{state}</span>
                         ) : (
                           <button type="button" disabled={busy !== null || (!!claimed && claimed.status !== "ACTIVE")} onClick={() => claim(offer)} className={claimed?.status === "ACTIVE" ? buttonClass("primary", "min-h-8 w-full px-3") : buttonClass("secondary", "min-h-8 w-full border-mist/30 px-3 text-mist hover:border-mist")}>
                             {busy === offer.id ? "…" : state}
@@ -369,7 +369,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
               {member.hasPassword ? "Account" : "Add an email & password"}
             </Link>
           </div>
-          <p className="mt-3 text-xs text-mist/50">Hi {firstName}, this page is your membership card. Add it to your home screen so it opens like an app. Lost the link? The front desk sends a new one on WhatsApp.</p>
+          <p className="mt-3 text-xs text-mist/75">Hi {firstName}, this page is your membership card. Add it to your home screen so it opens like an app. Lost the link? The front desk sends a new one on WhatsApp.</p>
         </Section>
       </div>
 

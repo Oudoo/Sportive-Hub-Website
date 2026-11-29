@@ -28,16 +28,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        {/* The lint rule below is about the Pages Router; this root layout wraps every page.
-            A plain stylesheet link (as on the public site) keeps the build free of font downloads. */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="flex min-h-full flex-col font-sans">
         {children}
         <PwaRegister />

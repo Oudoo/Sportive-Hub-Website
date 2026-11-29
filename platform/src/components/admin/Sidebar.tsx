@@ -21,6 +21,7 @@ const GROUPS: ReadonlyArray<Group> = [
       { href: "/admin/patients", label: "Patients", icon: "patients" },
       { href: "/admin/packs", label: "Course packs", icon: "packs" },
       { href: "/admin/crm", label: "Regulars & WhatsApp", icon: "crm" },
+      { href: "/admin/qr", label: "Print QR codes", icon: "qr" },
     ],
   },
   {
@@ -66,7 +67,7 @@ export function Sidebar({ userName, role, twoFactorOn }: { userName: string; rol
     <nav aria-label="Admin sections" className="grid gap-5">
       {groups.map((group) => (
         <div key={group.heading}>
-          <div className="mb-1.5 px-3 text-[10px] uppercase tracking-[0.2em] text-pastel/80">{group.heading}</div>
+          <div className="mb-1.5 px-3 text-[10px] uppercase tracking-[0.2em] text-pastel">{group.heading}</div>
           <ul className="grid gap-0.5">
             {group.items.map((item) => {
               const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -96,7 +97,7 @@ export function Sidebar({ userName, role, twoFactorOn }: { userName: string; rol
         <span className="truncate">{userName}</span>
       </Link>
       {!twoFactorOn && (
-        <Link href="/account#two-factor" className="px-3 text-xs text-sand hover:text-milk">
+        <Link href="/account#two-factor" className="px-3 text-xs text-pastel hover:text-milk">
           Turn on two-factor sign-in →
         </Link>
       )}

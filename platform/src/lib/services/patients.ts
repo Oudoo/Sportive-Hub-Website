@@ -5,6 +5,8 @@ import { patientPayload, pointsPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
 import { applyReferral, getSettings, getTier, recordPoints, type Tx } from "@/lib/loyalty";
 import { generateMemberCode, normalizePhone } from "@/lib/member";
+import { ERASED_NAME, erasedMarker } from "@/lib/services/members";
+import { optionalPhoneOr422 } from "@/lib/services/phone";
 import { generateReferralCode, normalizeReferralCode } from "@/lib/referral";
 import { searchUserIds } from "@/lib/search";
 import { audit } from "@/lib/security/audit";
@@ -106,7 +108,12 @@ async function assertPatient(tx: Tx, id: string) {
 export async function updatePatient(id: string, input: PatientUpdateInput, ctx: ActionContext): Promise<SafeUser> {
   const updated = await prisma.$transaction(async (tx) => {
     await assertPatient(tx, id);
-    return tx.user.update({ where: { id }, data: input, select: safeUserSelect });
+    const phone = optionalPhoneOr422(input.phone);
+    return tx.user.update({
+      where: { id },
+      data: { ...input, ...(phone !== undefined ? { phone } : {}), ...(input.doNotMessage !== undefined ? { doNotMessageAt: input.doNotMessage ? new Date() : null } : {}) },
+      select: safeUserSelect,
+    });
   });
   await audit({ action: "patient.updated", actor: ctx.actor, target: { type: "user", id }, request: ctx.request, meta: { fields: Object.keys(input) } });
   await emitEvent("patient.updated", { patient: patientPayload(updated, await getSettings()), changed: Object.keys(input) });
@@ -234,7 +241,7 @@ export async function lookupPatient(query: LookupQuery): Promise<SafeUser> {
         ? { email: query.email }
         : query.referralCode
           ? { referralCode: query.referralCode }
-          : { phone: query.phone };
+          : { phone: query.phone ? (normalizePhone(query.phone) ?? query.phone) : query.phone };
   const patient = await prisma.user.findFirst({ where: { ...where, role: "PATIENT" }, select: safeUserSelect });
   if (!patient) throw new HttpError(404, "Patient not found");
   return patient;
@@ -247,20 +254,32 @@ export async function lookupPatient(query: LookupQuery): Promise<SafeUser> {
  */
 export async function upsertPatient(input: V1PatientUpsertInput, ctx: ActionContext): Promise<{ patient: SafeUser; created: boolean }> {
   const settings = await getSettings();
+  // Someone who asked to be erased is not imported again by an automatic sync. Staff adding
+  // a returning client by hand is a deliberate act and is allowed.
+  if (ctx.actor.type === "API_KEY") {
+    const markers = [
+      ...(input.externalSource && input.externalId ? [erasedMarker(`${input.externalSource}:${input.externalId}`)] : []),
+      erasedMarker(`email:${input.email}`),
+    ];
+    if (await prisma.erasedIdentity.findFirst({ where: { marker: { in: markers } }, select: { marker: true } })) {
+      throw new HttpError(409, "This person asked for their data to be deleted, so it is not imported again. If they come back, they can join with their mobile number.");
+    }
+  }
   const byExternal =
     input.externalSource && input.externalId
-      ? await prisma.user.findFirst({ where: { externalSource: input.externalSource, externalId: input.externalId }, select: { id: true, role: true } })
+      ? await prisma.user.findFirst({ where: { externalSource: input.externalSource, externalId: input.externalId }, select: { id: true, role: true, fullName: true, isActive: true } })
       : null;
-  const existing = byExternal ?? (await prisma.user.findUnique({ where: { email: input.email }, select: { id: true, role: true } }));
+  const existing = byExternal ?? (await prisma.user.findUnique({ where: { email: input.email }, select: { id: true, role: true, fullName: true, isActive: true } }));
 
   if (existing) {
     if (existing.role !== "PATIENT") throw new HttpError(409, "That email belongs to a staff account");
+    if (existing.fullName === ERASED_NAME && !existing.isActive) throw new HttpError(409, "That record was erased at the member's request and cannot be filled in again");
     const patient = await prisma.user.update({
       where: { id: existing.id },
       data: {
         email: input.email,
         fullName: input.fullName,
-        ...(input.phone !== undefined ? { phone: input.phone } : {}),
+        ...(input.phone !== undefined ? { phone: optionalPhoneOr422(input.phone) } : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
         ...(input.externalSource && input.externalId ? { externalSource: input.externalSource, externalId: input.externalId } : {}),
       },
@@ -278,7 +297,7 @@ export async function upsertPatient(input: V1PatientUpsertInput, ctx: ActionCont
         email: input.email,
         passwordHash,
         fullName: input.fullName,
-        phone: input.phone ? (normalizePhone(input.phone) ?? input.phone) : undefined,
+        phone: optionalPhoneOr422(input.phone) ?? undefined,
         role: "PATIENT",
         isActive: input.isActive ?? true,
         joinedVia: ctx.actor.type === "API_KEY" ? "api" : "staff",

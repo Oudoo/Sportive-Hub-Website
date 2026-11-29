@@ -16,7 +16,7 @@ import { joinSchema } from "@/lib/validation";
  */
 export const POST = route(async (request) => {
   const ip = clientIp(request);
-  if (ip !== "unknown") enforceRateLimit(`join:${ip}`, LIMITS.registerPerIp.limit, LIMITS.registerPerIp.windowMs);
+  if (ip !== "unknown") enforceRateLimit(`join:${ip}`, LIMITS.joinPerIp.limit, LIMITS.joinPerIp.windowMs);
 
   const input = await parseJson(request, joinSchema);
   const cookieCode = request.cookies.get(REFERRAL_COOKIE)?.value;

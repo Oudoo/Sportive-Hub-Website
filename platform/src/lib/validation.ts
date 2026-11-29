@@ -148,6 +148,8 @@ export const patientUpdateSchema = z
     fullName: z.string().trim().min(2).max(120),
     phone: z.preprocess(emptyToUndefined, z.string().trim().min(6).max(32).nullable()),
     isActive: z.boolean(),
+    /** The member asked not to be messaged (see /privacy). */
+    doNotMessage: z.boolean(),
     externalSource: nullableText(40),
     externalId: nullableText(120),
   })
@@ -304,6 +306,12 @@ export const auditQuerySchema = paginationSchema.extend({
 
 export { FOCUS_AREAS, JOIN_SOURCES };
 
+/** A client asking the desk to stop (or restart) WhatsApp messages and announcements. */
+export const messagePreferenceSchema = z.object({ doNotMessage: z.boolean() });
+
+/** Erasing a member: the member code, typed by an admin to confirm. */
+export const eraseMemberSchema = z.object({ confirm: z.string().trim().min(1, "Type the member code to confirm").max(32) });
+
 /** Passwordless join: name + phone, from the website, the pain map or a counter QR. */
 export const joinSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your name").max(120),
@@ -458,6 +466,8 @@ export const profileUpdateSchema = z
     phone: z.preprocess(emptyToNull, z.string().trim().min(8).max(32).nullable()),
     email,
     preferredBranch: z.preprocess(emptyToNull, z.enum(Branch).nullable()),
+    /** No WhatsApp messages or announcements (see /privacy). */
+    doNotMessage: z.boolean(),
   })
   .partial();
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;

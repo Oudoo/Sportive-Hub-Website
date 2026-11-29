@@ -48,6 +48,7 @@ const schemas: Record<string, Schema> = {
     fullName: str(),
     phone: nullable(str()),
     isActive: bool(),
+    doNotMessage: bool("The member asked not to be messaged: do not send them marketing or reminders"),
     referralCode: nullable(str("SPORT-XXXXXX")),
     referredById: nullable(str()),
     referralQualifiedAt: nullable(dateTime()),

@@ -56,6 +56,13 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
       <Button type="submit" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
+      <p className="text-center text-xs text-olive">
+        By creating an account you agree to our{" "}
+        <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">
+          privacy notice
+        </a>
+        .
+      </p>
     </form>
   );
 }

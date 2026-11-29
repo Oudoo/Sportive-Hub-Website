@@ -125,6 +125,26 @@ async function accessToken(): Promise<string> {
 }
 
 /**
+ * Closes a saved pass when the member is erased: marks it expired and removes the name and
+ * the member QR from Google's copy. Best effort, errors only logged.
+ */
+export async function expireGoogleWalletObject(objectId: string): Promise<void> {
+  if (!isGoogleWalletConfigured()) return;
+  try {
+    const token = await accessToken();
+    const response = await fetch(`${WALLET_OBJECTS}/loyaltyObject/${encodeURIComponent(objectId)}`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ state: "EXPIRED", accountName: "Closed membership", accountId: "closed", barcode: { type: "QR_CODE", value: "closed", alternateText: "Closed" }, textModulesData: [], loyaltyPoints: { label: "Points", balance: { int: 0 } } }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) console.error("[wallet] Google Wallet close failed", response.status, (await response.text()).slice(0, 300));
+  } catch (error) {
+    console.error("[wallet] Google Wallet close error", error);
+  }
+}
+
+/**
  * Pushes the member's current balance, tier and stamps to their saved pass. Best effort:
  * called after points change, never awaited on the request path, errors only logged.
  */

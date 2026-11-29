@@ -71,7 +71,8 @@ async function segmentUserIds(segment: PushSendInput["segment"], patientId?: str
   const settings = await getSettings();
   const now = Date.now();
   const since = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000);
-  const base: Prisma.UserWhereInput = { role: "PATIENT", isActive: true, pushSubscriptions: { some: {} } };
+  // Members who asked not to be messaged never get announcements (see /privacy).
+  const base: Prisma.UserWhereInput = { role: "PATIENT", isActive: true, doNotMessage: false, pushSubscriptions: { some: {} } };
   const where: Prisma.UserWhereInput =
     segment === "PATIENT"
       ? { ...base, id: patientId ?? "" }

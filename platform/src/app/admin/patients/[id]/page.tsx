@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EraseMember } from "@/components/admin/EraseMember";
 import { PatientActions } from "@/components/admin/PatientActions";
 import { PatientSecurity } from "@/components/admin/PatientSecurity";
 import { StampCard } from "@/components/portal/wallet/StampCard";
@@ -25,6 +26,7 @@ import { HttpError } from "@/lib/http";
 import { getSettings } from "@/lib/loyalty";
 import { referralLink } from "@/lib/referral";
 import { firstNameOf } from "@/lib/serialize";
+import { ERASED_NAME } from "@/lib/services/members";
 import { getPatient } from "@/lib/services/patients";
 import { listRewards, redemptionBlocker } from "@/lib/services/rewards";
 
@@ -33,7 +35,7 @@ export const metadata: Metadata = { title: "Patient" };
 const STATUS_TONE = { SCHEDULED: "info", COMPLETED: "good", CANCELLED: "neutral", NO_SHOW: "bad" } as const;
 
 export default async function PatientPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaffPage("/admin/patients");
+  const viewer = await requireStaffPage("/admin/patients");
   const { id } = await params;
   const patient = await getPatient(id).catch((error: unknown) => {
     if (error instanceof HttpError && error.status === 404) notFound();
@@ -59,6 +61,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             {patient.joinedVia ? ` via ${patient.joinedVia}` : ""}
             {patient.lastVisitAt ? ` · last visit ${formatDate(patient.lastVisitAt)}` : ""}
             {patient.externalSource && ` · ${patient.externalSource} id ${patient.externalId}`}
+            {patient.doNotMessage && " · asked not to be messaged"}
           </>
         }
         action={
@@ -100,7 +103,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               </div>
             )}
             <div className="mt-5">
-              <PatientActions patientId={patient.id} isActive={patient.isActive} rewards={rewards} />
+              <PatientActions patientId={patient.id} isActive={patient.isActive} doNotMessage={patient.doNotMessage} isAdmin={viewer.role === "ADMIN"} rewards={rewards} />
             </div>
           </Card>
 
@@ -159,8 +162,23 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               twoFactorOn={!!patient.totpEnabledAt}
               lockedUntil={patient.lockedUntil?.toISOString() ?? null}
               lastLoginAt={patient.lastLoginAt?.toISOString() ?? null}
+              isAdmin={viewer.role === "ADMIN"}
             />
           </Card>
+
+          {patient.fullName === ERASED_NAME && !patient.isActive ? (
+            <Card title="Erased at the member's request">
+              <p className="text-sm text-olive">
+                The name, number, email, session notes and device details are gone and every wallet link stopped working. Visits, points and payments stay here as anonymous rows so the clinic&apos;s totals still add up.
+              </p>
+            </Card>
+          ) : (
+            viewer.role === "ADMIN" && (
+              <Card title="Delete at the member's request">
+                <EraseMember patientId={patient.id} memberCode={patient.memberCode} name={firstNameOf(patient.fullName)} />
+              </Card>
+            )
+          )}
 
           <Card title="Referrals">
             <Dl

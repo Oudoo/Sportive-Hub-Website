@@ -164,7 +164,7 @@ export function ApiKeysPanel({ keys, scopes }: { keys: Key[]; scopes: Record<str
               const expired = key.expiresAt !== null && new Date(key.expiresAt) < new Date();
               const list = Array.isArray(key.scopes) ? (key.scopes as string[]) : [];
               return (
-                <tr key={key.id} className={key.revokedAt || expired ? "opacity-60" : ""}>
+                <tr key={key.id} className={key.revokedAt || expired ? "bg-charcoal/5" : ""}>
                   <Td>
                     <div className="font-medium">{key.name}</div>
                     <div className="text-xs text-olive">

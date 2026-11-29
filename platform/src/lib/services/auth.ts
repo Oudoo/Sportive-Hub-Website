@@ -23,6 +23,7 @@ import {
   verifyTotp,
 } from "@/lib/security/totp";
 import { safeUserSelect, type SafeUser } from "@/lib/serialize";
+import { phoneOr422 } from "@/lib/services/phone";
 import type { InviteAcceptInput, LoginInput, PasswordChangeInput, RegisterInput } from "@/lib/validation";
 
 /** Five wrong passwords in a row lock the account for fifteen minutes. */
@@ -70,7 +71,7 @@ export async function registerPatient(input: RegisterInput, ctx: ActionContext):
             email: input.email,
             passwordHash,
             fullName: input.fullName,
-            phone: input.phone,
+            phone: input.phone ? phoneOr422(input.phone) : input.phone,
             role: "PATIENT",
             joinedVia: "registration",
             memberCode: generateMemberCode(),

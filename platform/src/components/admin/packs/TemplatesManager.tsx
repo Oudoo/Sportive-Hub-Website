@@ -60,7 +60,7 @@ export function TemplatesManager({ templates }: { templates: Template[] }) {
       <ul className="divide-y divide-charcoal/10 text-sm">
         {templates.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <div className={t.isActive ? "" : "opacity-60"}>
+            <div className={t.isActive ? "" : "rounded-sm bg-charcoal/5 px-2"}>
               <div className="font-medium">
                 {t.name}
                 {!t.isActive && (

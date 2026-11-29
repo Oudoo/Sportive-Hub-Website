@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { hashPassword, isUnusablePasswordHash, verifyPassword } from "@/lib/auth/password";
 import { signPurposeToken, verifyPurposeToken } from "@/lib/auth/token";
@@ -7,12 +8,14 @@ import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
 import { applyReferral, getSettings, recordPoints } from "@/lib/loyalty";
-import { generateMemberCode, normalizePhone } from "@/lib/member";
+import { generateMemberCode } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
 import { safeUserSelect, type SafeUser } from "@/lib/serialize";
 import { unusablePasswordHash } from "@/lib/services/auth";
+import { expireGoogleWalletObject } from "@/lib/wallet/google";
+import { optionalPhoneOr422, phoneOr422 } from "@/lib/services/phone";
 import type { JoinInput, ProfileUpdateInput } from "@/lib/validation";
 
 /** A wallet link stays valid for a year; "sign out everywhere" or a password change cancels it. */
@@ -26,8 +29,7 @@ const MEMBER_LINK_SECONDS = 365 * 24 * 60 * 60;
  * anyone who knows a phone number could open that member's wallet.
  */
 export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<{ user: SafeUser; link: string }> {
-  const phone = normalizePhone(input.phone);
-  if (!phone) throw new HttpError(422, "Validation failed", [{ path: "phone", message: "Enter a valid mobile number, e.g. 010 1234 5678" }]);
+  const phone = phoneOr422(input.phone, { mobile: true });
 
   const [settings, byPhone, byEmail] = await Promise.all([
     getSettings(),
@@ -35,8 +37,8 @@ export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<
     input.email ? prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }) : null,
   ]);
   if (byPhone) {
-    throw new HttpError(409, "This number is already a member. Ask the front desk for your wallet link, or sign in with your email.", [
-      { path: "phone", message: "Already a member" },
+    throw new HttpError(409, "This number is already a member. Ask the front desk to send your wallet link on WhatsApp. · الرقم ده مسجل عندنا بالفعل، اطلب لينك المحفظة من الاستقبال.", [
+      { path: "phone", message: "Already a member · مسجل بالفعل" },
     ]);
   }
   if (byEmail) throw new HttpError(409, "This email is already registered. Sign in instead.", [{ path: "email", message: "Already registered" }]);
@@ -99,6 +101,93 @@ export async function createMemberLink(userId: string, ctx: ActionContext): Prom
   return { url };
 }
 
+/** The name an erased member's record keeps, so totals and history still add up. */
+export const ERASED_NAME = "Erased member";
+
+/**
+ * What an erased member leaves behind (in ErasedIdentity) so an automatic re-import cannot
+ * bring them back: a keyed hash of their external id or email, which says nothing on its own.
+ */
+export function erasedMarker(value: string): string {
+  return "erased:" + createHmac("sha256", getEnv().AUTH_SECRET).update(value.trim().toLowerCase()).digest("hex").slice(0, 48);
+}
+
+/**
+ * Erases a member at their request (see /privacy): removes their name, number, email, notes
+ * and device details, closes the account, cancels unused vouchers and coupons, invalidates
+ * every wallet link and sign-in, withdraws webhook payloads that mention them, closes their
+ * Google Wallet pass and tells connected systems (patient.erased). Visits, points and payments
+ * stay as anonymous rows so the clinic's totals still add up. `confirm` must be the member
+ * code, so a slip of the mouse cannot erase someone.
+ */
+export async function eraseMember(userId: string, confirm: string, ctx: ActionContext): Promise<{ memberCode: string }> {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, role: "PATIENT" },
+    select: { id: true, memberCode: true, email: true, externalSource: true, externalId: true, googleWalletObjectId: true },
+  });
+  if (!user) throw new HttpError(404, "Patient not found");
+  if (confirm.trim().toUpperCase() !== user.memberCode) {
+    throw new HttpError(422, "Validation failed", [{ path: "confirm", message: `Type ${user.memberCode} to confirm` }]);
+  }
+  const markers = [
+    ...(user.externalSource && user.externalId ? [erasedMarker(`${user.externalSource}:${user.externalId}`)] : []),
+    ...(user.email ? [erasedMarker(`email:${user.email}`)] : []),
+  ];
+  const passwordHash = await unusablePasswordHash();
+  const mention = `%"${user.id}"%`;
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: {
+        fullName: ERASED_NAME,
+        email: null,
+        phone: null,
+        passwordHash,
+        isActive: false,
+        focusArea: null,
+        preferredBranch: null,
+        externalSource: null,
+        externalId: null,
+        referralCode: null,
+        googleWalletObjectId: null,
+        totpSecret: null,
+        totpEnabledAt: null,
+        lockedUntil: null,
+        failedLogins: 0,
+        doNotMessage: true,
+        doNotMessageAt: now,
+        sessionVersion: { increment: 1 },
+      },
+    }),
+    prisma.erasedIdentity.createMany({ data: markers.map((marker) => ({ marker })), skipDuplicates: true }),
+    prisma.recoveryCode.deleteMany({ where: { userId: user.id } }),
+    prisma.pushSubscription.deleteMany({ where: { userId: user.id } }),
+    prisma.session.updateMany({ where: { patientId: user.id }, data: { title: null, notes: null, externalSource: null, externalId: null } }),
+    prisma.coursePack.updateMany({ where: { userId: user.id }, data: { notes: null } }),
+    prisma.loyaltyTransaction.updateMany({ where: { userId: user.id }, data: { note: null } }),
+    prisma.redemption.updateMany({ where: { userId: user.id }, data: { note: null } }),
+    prisma.redemption.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "CANCELLED" } }),
+    prisma.partnerClaim.updateMany({ where: { userId: user.id, status: "ACTIVE" }, data: { status: "CANCELLED" } }),
+    prisma.checkIn.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "DISMISSED", resolvedAt: now } }),
+    // Their own actions, and sign-in attempts on their account, without IP, device or details.
+    prisma.auditLog.updateMany({ where: { actorId: user.id }, data: { ip: null, userAgent: null, meta: Prisma.DbNull } }),
+    prisma.auditLog.updateMany({ where: { actorId: null, targetType: "user", targetId: user.id }, data: { ip: null, userAgent: null } }),
+    // Webhook payloads that carried their details: withdrawn, and never retried.
+    prisma.$executeRaw`UPDATE \`WebhookDelivery\`
+      SET \`lastError\` = IF(\`status\` = 'PENDING', 'Not sent: the member was erased', \`lastError\`),
+          \`status\` = IF(\`status\` = 'PENDING', 'FAILED', \`status\`),
+          \`responseBody\` = NULL,
+          \`payload\` = JSON_OBJECT('event', \`event\`, 'erased', true)
+      WHERE CONVERT(\`payload\` USING utf8mb4) COLLATE utf8mb4_unicode_ci LIKE CONVERT(${mention} USING utf8mb4) COLLATE utf8mb4_unicode_ci`,
+  ]);
+  await audit({ action: "member.erased", actor: ctx.actor, target: { type: "user", id: user.id }, request: ctx.request });
+  if (user.googleWalletObjectId) await expireGoogleWalletObject(user.googleWalletObjectId);
+  // Connected systems delete their copy; their own id is the only identifying thing sent.
+  await emitEvent("patient.erased", { patient: { id: user.id, memberCode: user.memberCode, externalSource: user.externalSource, externalId: user.externalId }, erasedAt: now.toISOString() });
+  return { memberCode: user.memberCode };
+}
+
 /** The member a wallet link belongs to, if it is still valid. */
 export async function resolveMemberLink(token: string): Promise<SafeUser | null> {
   const claims = await verifyPurposeToken(token, "member");
@@ -131,13 +220,16 @@ export async function setMemberPassword(userId: string, input: { email: string; 
 
 /** Name, phone, email and preferred branch, from the account page. */
 export async function updateProfile(userId: string, input: ProfileUpdateInput, ctx: ActionContext): Promise<SafeUser> {
-  const phone = input.phone === undefined ? undefined : input.phone === null ? null : normalizePhone(input.phone);
-  if (phone === null && input.phone) throw new HttpError(422, "Validation failed", [{ path: "phone", message: "Enter a valid mobile number" }]);
+  const phone = optionalPhoneOr422(input.phone);
   if (input.email) {
     const other = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
     if (other && other.id !== userId) throw new HttpError(409, "That email is already in use", [{ path: "email", message: "Already in use" }]);
   }
-  const user = await prisma.user.update({ where: { id: userId }, data: { ...input, ...(phone !== undefined ? { phone } : {}) }, select: safeUserSelect });
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { ...input, ...(phone !== undefined ? { phone } : {}), ...(input.doNotMessage !== undefined ? { doNotMessageAt: input.doNotMessage ? new Date() : null } : {}) },
+    select: safeUserSelect,
+  });
   await audit({ action: "patient.updated", actor: { type: "USER", id: userId }, request: ctx.request, meta: { fields: Object.keys(input), self: true } });
   return user;
 }

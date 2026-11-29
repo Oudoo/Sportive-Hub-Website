@@ -14,6 +14,7 @@ export function patientPayload(user: SafeUser, settings: LoyaltySettings) {
     fullName: user.fullName,
     phone: user.phone,
     isActive: user.isActive,
+    doNotMessage: user.doNotMessage,
     referralCode: user.referralCode,
     referredById: user.referredById,
     referralQualifiedAt: user.referralQualifiedAt,

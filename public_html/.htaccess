@@ -10,6 +10,14 @@ DirectoryIndex index.html
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Short links printed on the clinic's QR posters and room cards. The members' app lives on
+  # admin.sportive-hub.com; these keep "admin" out of the poster and the camera preview.
+  # The query string (source, branch, room, via) is passed through unchanged. 302, not 301,
+  # so phones never cache the forward if the app ever moves.
+  RewriteRule ^join/?$ https://admin.sportive-hub.com/join [R=302,L]
+  RewriteRule ^checkin/?$ https://admin.sportive-hub.com/checkin [R=302,L]
+  RewriteRule ^privacy/?$ https://admin.sportive-hub.com/privacy [R=302,L]
+
   # /index.html -> /
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
   RewriteRule ^ / [L,R=301]

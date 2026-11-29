@@ -49,7 +49,7 @@ export default async function AccountPage() {
       </dl>
 
       <Card title="Your details" className="mt-8">
-        <ProfileForm profile={{ fullName: user.fullName, phone: user.phone, email: user.email, preferredBranch: user.preferredBranch }} canEditEmail={!passwordless} />
+        <ProfileForm profile={{ fullName: user.fullName, phone: user.phone, email: user.email, preferredBranch: user.preferredBranch, doNotMessage: user.doNotMessage }} canEditEmail={!passwordless} />
       </Card>
 
       {passwordless ? (

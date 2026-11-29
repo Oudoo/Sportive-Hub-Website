@@ -28,6 +28,7 @@ const memberSelect = {
   lifetimePoints: true,
   stampCount: true,
   lastVisitAt: true,
+  doNotMessage: true,
   createdAt: true,
   coursePacks: { where: { status: "ACTIVE" }, orderBy: { purchasedAt: "asc" }, select: { id: true, name: true, type: true, totalSessions: true, usedSessions: true, expiresAt: true } },
   sessions: { where: { status: "COMPLETED" }, orderBy: { startsAt: "desc" }, take: 1, select: { type: true, practitioner: true, startsAt: true } },
@@ -56,7 +57,7 @@ function statusOf(member: MemberRaw, settings: { atRiskDays: number; churnDays: 
 }
 
 /** The messages behind the one-tap WhatsApp buttons. Plain, warm, in the clinic's voice. */
-export function whatsappTemplates(member: { fullName: string; phone: string | null; loyaltyPoints: number; focusArea: string | null }, activePack: CrmRow["activePack"], lastSession: CrmRow["lastSession"], settings: { stampCardSize: number }, stampCount: number) {
+export function whatsappTemplates(member: { fullName: string; phone: string | null; loyaltyPoints: number; focusArea: string | null; doNotMessage?: boolean }, activePack: CrmRow["activePack"], lastSession: CrmRow["lastSession"], settings: { stampCardSize: number }, stampCount: number) {
   const first = member.fullName.trim().split(/\s+/)[0];
   const area = member.focusArea ? member.focusArea.replace("-", " ") : "recovery";
   const who = lastSession?.practitioner ? `${lastSession.practitioner} and the team` : "the Sportive Hub team";
@@ -69,7 +70,8 @@ export function whatsappTemplates(member: { fullName: string; phone: string | nu
     oneAway: `Hi ${first}, one more visit fills your Sportive Hub stamp card (${stampCount} of ${settings.stampCardSize} stamped) and unlocks a reward. What day suits you?`,
     arabic: `أهلاً ${first}، معاك Sportive Hub. عندك ${member.loyaltyPoints} نقطة ولاء مستنياك. نحجزلك موعد الأسبوع ده؟`,
   };
-  const phone = member.phone ?? "";
+  // A member who asked not to be messaged gets no buttons at all (see /privacy).
+  const phone = member.doNotMessage ? "" : (member.phone ?? "");
   return Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, phone ? whatsappLink(phone, text) : ""])) as CrmRow["whatsapp"];
 }
 

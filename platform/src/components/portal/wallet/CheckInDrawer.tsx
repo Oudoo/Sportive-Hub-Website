@@ -23,7 +23,7 @@ export function parseRoomLink(text: string): { branch: Branch; room: number | nu
   try {
     const url = new URL(text.trim());
     const branch = url.searchParams.get("checkin");
-    if (!branch || !(branch in BRANCH_LABELS)) return null;
+    if (!branch || !Object.hasOwn(BRANCH_LABELS, branch)) return null;
     const room = Number(url.searchParams.get("room"));
     return { branch: branch as Branch, room: Number.isInteger(room) && room > 0 ? room : null };
   } catch {
@@ -126,7 +126,7 @@ export function CheckInDrawer({ open, onClose, defaultBranch, prefill, onDone }:
             <div className="text-[11px] uppercase tracking-[0.2em] text-leaf">Check in</div>
             <h2 className="mt-1 text-xl font-medium">I&apos;m here</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-sm text-mist/70 hover:text-mist">
+          <button type="button" onClick={onClose} className="text-sm text-mist/80 hover:text-mist">
             Close
           </button>
         </div>
@@ -146,7 +146,7 @@ export function CheckInDrawer({ open, onClose, defaultBranch, prefill, onDone }:
               <button type="button" disabled={busy} onClick={() => submit({ branch: prefill.branch, room: prefill.room, method: prefill.via === "qr" ? "QR_SELF" : "NFC_TAG" })} className={buttonClass("primary", "border-emerald bg-emerald hover:bg-leaf hover:border-leaf")}>
                 {busy ? "Checking in…" : "Yes, I'm here"}
               </button>
-              <button type="button" onClick={() => setMode("code")} className={buttonClass("ghost", "text-mist/70 hover:text-mist")}>
+              <button type="button" onClick={() => setMode("code")} className={buttonClass("ghost", "text-mist/80! hover:text-mist!")}>
                 Different room
               </button>
             </div>

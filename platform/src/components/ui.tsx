@@ -80,15 +80,45 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return <textarea {...props} className={cx(fieldStyles, "min-h-28", className)} />;
 }
 
+/**
+ * "English · عربي" messages from the API: each language on its own line, the Arabic right to
+ * left, so a phone number or punctuation is not reordered by the mixed direction.
+ */
+export function BiText({ text }: { text: string }) {
+  const arabic = /[\u0600-\u06FF]/;
+  if (!arabic.test(text) || !text.includes(" · ")) return <>{text}</>;
+  return (
+    <>
+      {text.split(" · ").map((part, i) =>
+        arabic.test(part) ? (
+          <span key={i} className="ar block" lang="ar" dir="rtl">
+            {part}
+          </span>
+        ) : (
+          <span key={i} className="block" lang="en" dir="ltr">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** A labelled form control with an optional inline error. */
-export function Field({ label, htmlFor, error, hint, children }: { label: string; htmlFor?: string; error?: string; hint?: ReactNode; children: ReactNode }) {
+export function Field({ label, htmlFor, error, hint, children }: { label: ReactNode; htmlFor?: string; error?: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid gap-1.5">
       <label htmlFor={htmlFor} className="text-xs uppercase tracking-[0.12em] text-olive">
         {label}
       </label>
       {children}
-      {error ? <p className="text-sm text-red-800">{error}</p> : hint ? <p className="text-sm text-olive/80">{hint}</p> : null}
+      {error ? (
+        <p className="text-sm text-red-800">
+          <BiText text={error} />
+        </p>
+      ) : hint ? (
+        <p className="text-sm text-olive">{hint}</p>
+      ) : null}
     </div>
   );
 }
@@ -100,7 +130,7 @@ export function Checkbox({ label, hint, ...props }: InputHTMLAttributes<HTMLInpu
       <input type="checkbox" {...props} className="mt-1 h-4 w-4 accent-olive" />
       <span>
         {label}
-        {hint && <span className="block text-xs text-olive/80">{hint}</span>}
+        {hint && <span className="block text-xs text-olive">{hint}</span>}
       </span>
     </label>
   );

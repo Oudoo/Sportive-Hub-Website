@@ -81,7 +81,7 @@ export function PartnersManager({ offers }: { offers: Offer[] }) {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {offers.map((o) => (
-            <li key={o.id} className={"rounded-sm border border-charcoal/15 bg-white/60 p-4 " + (o.isActive ? "" : "opacity-60")}>
+            <li key={o.id} className={"rounded-sm border border-charcoal/15 p-4 " + (o.isActive ? "bg-white/60" : "border-dashed bg-charcoal/5")}>
               <div className="flex items-start justify-between gap-2">
                 <div className="text-2xl" aria-hidden>
                   {o.emoji ?? (o.kind === "GIFT" ? "🎁" : "🏷️")}
