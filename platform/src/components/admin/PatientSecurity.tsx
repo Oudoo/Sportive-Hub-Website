@@ -12,10 +12,12 @@ type Props = {
   twoFactorOn: boolean;
   lockedUntil: string | null;
   lastLoginAt: string | null;
+  /** Unlock, two-factor reset and sign-out-everywhere are admin-only. */
+  isAdmin: boolean;
 };
 
 /** Front-desk fixes: invitation / password-reset link, unlock, reset two-factor, sign out everywhere. */
-export function PatientSecurity({ patientId, firstName, twoFactorOn, lockedUntil, lastLoginAt }: Props) {
+export function PatientSecurity({ patientId, firstName, twoFactorOn, lockedUntil, lastLoginAt, isAdmin }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
@@ -116,21 +118,25 @@ export function PatientSecurity({ patientId, firstName, twoFactorOn, lockedUntil
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-charcoal/10 pt-4">
-        {locked && (
-          <Button variant="secondary" disabled={pending !== null} onClick={() => security("unlock", "Clear the lockout now?", "Lockout cleared.")}>
-            Unlock now
+      {isAdmin ? (
+        <div className="flex flex-wrap gap-2 border-t border-charcoal/10 pt-4">
+          {locked && (
+            <Button variant="secondary" disabled={pending !== null} onClick={() => security("unlock", "Clear the lockout now?", "Lockout cleared.")}>
+              Unlock now
+            </Button>
+          )}
+          {twoFactorOn && (
+            <Button variant="secondary" disabled={pending !== null} onClick={() => security("reset-2fa", `Turn off two-factor sign-in for ${firstName}? Only do this after checking who you are talking to.`, "Two-factor sign-in turned off. They can set it up again from their account page.")}>
+              Reset two-factor
+            </Button>
+          )}
+          <Button variant="secondary" disabled={pending !== null} onClick={() => security("sign-out-everywhere", `Sign ${firstName} out of every device?`, "Signed out everywhere.")}>
+            Sign out all devices
           </Button>
-        )}
-        {twoFactorOn && (
-          <Button variant="secondary" disabled={pending !== null} onClick={() => security("reset-2fa", `Turn off two-factor sign-in for ${firstName}? Only do this after checking who you are talking to.`, "Two-factor sign-in turned off. They can set it up again from their account page.")}>
-            Reset two-factor
-          </Button>
-        )}
-        <Button variant="secondary" disabled={pending !== null} onClick={() => security("sign-out-everywhere", `Sign ${firstName} out of every device?`, "Signed out everywhere.")}>
-          Sign out all devices
-        </Button>
-      </div>
+        </div>
+      ) : (
+        <p className="border-t border-charcoal/10 pt-4 text-xs text-olive">Unlocking, two-factor resets and signing out devices are done by an admin.</p>
+      )}
     </div>
   );
 }

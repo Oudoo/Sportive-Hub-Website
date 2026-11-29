@@ -20,6 +20,7 @@ export const safeUserSelect = {
   stampCardsCompleted: true,
   lastVisitAt: true,
   googleWalletObjectId: true,
+  doNotMessage: true,
   referralCode: true,
   referredById: true,
   referralQualifiedAt: true,

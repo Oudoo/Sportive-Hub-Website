@@ -8,6 +8,7 @@ and a real database. CI runs all of them on every push (`.github/workflows/ci.ym
 | --- | --- |
 | `phone.test.ts` | Every way an Egyptian mobile is typed (010…, +20 10…, 0020…, +20 010…, Arabic-Indic digits, pasted from WhatsApp) becomes the same number; junk is rejected. |
 | `signup-probe.py` | The reception QR join, phone formats, duplicates, 40 sign-ups on one clinic Wi-Fi, staff preview, Arabic copy, room check-in signed in and signed out, roles on the QR pages, branded 404. |
+| `privacy-probe.py` | Do-not-message (member and desk), erase (webhook payloads withdrawn, re-import refused, deactivated members), phone validation on staff and API paths, branch and next-path checks. |
 | `loyalty-test.py` | Passwordless join, wallet links, the scanner (log, undo, vouchers, coupons), course packs, stamp card, partner perks, CRM, team roles, exports. |
 | `platform-test.py` | Security (headers, CSRF, lockouts, 2FA), loyalty rules, the integration API and signed webhooks. |
 | `pages-test.js` | Every page renders for the admin and a member with no browser errors or CSP violations. |

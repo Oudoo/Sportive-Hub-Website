@@ -5,6 +5,7 @@
 export const WEBHOOK_EVENTS = {
   "patient.created": "A patient account was created (sign-up, staff, or API)",
   "patient.updated": "A patient's profile changed (name, phone, active state, external id)",
+  "patient.erased": "A patient asked for their data to be deleted: delete your copy (matched by externalSource + externalId, or id)",
   "session.created": "A session was booked",
   "session.updated": "A session changed (time, status, practitioner, notes)",
   "session.completed": "A session was marked completed and attendance points were awarded",

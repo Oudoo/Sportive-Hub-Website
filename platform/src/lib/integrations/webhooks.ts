@@ -166,6 +166,8 @@ export async function deliverWithRetries(deliveryId: string): Promise<void> {
 
   for (let i = 0; i < RETRY_DELAYS_MS.length; i++) {
     if (RETRY_DELAYS_MS[i] > 0) await sleep(RETRY_DELAYS_MS[i]);
+    // A member erased while this was waiting: their data is withdrawn, stop sending it.
+    if (i > 0 && (await isWithdrawn(delivery.id))) return;
     const result = await attempt(delivery.webhook.url, delivery.webhook.secret, payload, delivery.event);
     const last = i === RETRY_DELAYS_MS.length - 1;
     await prisma.webhookDelivery.update({
@@ -183,10 +185,17 @@ export async function deliverWithRetries(deliveryId: string): Promise<void> {
   }
 }
 
+/** True once eraseMember() withdrew this delivery's payload. */
+async function isWithdrawn(deliveryId: string): Promise<boolean> {
+  const row = await prisma.webhookDelivery.findUnique({ where: { id: deliveryId }, select: { payload: true } });
+  return !row || (typeof row.payload === "object" && row.payload !== null && (row.payload as Record<string, unknown>).erased === true);
+}
+
 /** Re-queues a failed delivery and sends it again (from the dashboard or the API). */
 export async function retryDelivery(deliveryId: string): Promise<void> {
   const delivery = await prisma.webhookDelivery.findUnique({ where: { id: deliveryId }, select: { id: true } });
   if (!delivery) throw new HttpError(404, "Delivery not found");
+  if (await isWithdrawn(deliveryId)) throw new HttpError(409, "This delivery was withdrawn: the member it was about asked to be erased");
   await prisma.webhookDelivery.update({ where: { id: deliveryId }, data: { status: "PENDING", lastError: null } });
   schedule(() => deliverWithRetries(deliveryId));
 }

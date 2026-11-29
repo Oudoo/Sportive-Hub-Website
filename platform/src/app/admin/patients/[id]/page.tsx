@@ -61,6 +61,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             {patient.joinedVia ? ` via ${patient.joinedVia}` : ""}
             {patient.lastVisitAt ? ` · last visit ${formatDate(patient.lastVisitAt)}` : ""}
             {patient.externalSource && ` · ${patient.externalSource} id ${patient.externalId}`}
+            {patient.doNotMessage && " · asked not to be messaged"}
           </>
         }
         action={
@@ -102,7 +103,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               </div>
             )}
             <div className="mt-5">
-              <PatientActions patientId={patient.id} isActive={patient.isActive} rewards={rewards} />
+              <PatientActions patientId={patient.id} isActive={patient.isActive} doNotMessage={patient.doNotMessage} isAdmin={viewer.role === "ADMIN"} rewards={rewards} />
             </div>
           </Card>
 
@@ -161,6 +162,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               twoFactorOn={!!patient.totpEnabledAt}
               lockedUntil={patient.lockedUntil?.toISOString() ?? null}
               lastLoginAt={patient.lastLoginAt?.toISOString() ?? null}
+              isAdmin={viewer.role === "ADMIN"}
             />
           </Card>
 
@@ -171,8 +173,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               </p>
             </Card>
           ) : (
-            viewer.role === "ADMIN" &&
-            patient.isActive && (
+            viewer.role === "ADMIN" && (
               <Card title="Delete at the member's request">
                 <EraseMember patientId={patient.id} memberCode={patient.memberCode} name={firstNameOf(patient.fullName)} />
               </Card>

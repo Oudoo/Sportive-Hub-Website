@@ -45,3 +45,5 @@ next-env.d.ts
 
 # end-to-end test output (e2e/run.sh)
 /e2e-artifacts
+__pycache__/
+*.pyc

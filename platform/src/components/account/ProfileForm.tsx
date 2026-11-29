@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/components/api";
-import { Alert, Button, Field, Input, Select } from "@/components/ui";
+import { Alert, Button, Checkbox, Field, Input, Select } from "@/components/ui";
 import { BRANCH_LABELS } from "@/lib/format";
 
-type Profile = { fullName: string; phone: string | null; email: string | null; preferredBranch: keyof typeof BRANCH_LABELS | null };
+type Profile = { fullName: string; phone: string | null; email: string | null; preferredBranch: keyof typeof BRANCH_LABELS | null; doNotMessage: boolean };
 
-/** Name, mobile number, email and branch. */
+/** Name, mobile number, email, branch, and whether we may message them. */
 export function ProfileForm({ profile, canEditEmail }: { profile: Profile; canEditEmail: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -29,6 +29,7 @@ export function ProfileForm({ profile, canEditEmail }: { profile: Profile; canEd
           phone: form.get("phone"),
           ...(canEditEmail && form.get("email") ? { email: form.get("email") } : {}),
           preferredBranch: form.get("preferredBranch"),
+          doNotMessage: form.get("doNotMessage") === "on",
         },
       });
       setSaved(true);
@@ -65,6 +66,12 @@ export function ProfileForm({ profile, canEditEmail }: { profile: Profile; canEd
           ))}
         </Select>
       </Field>
+      <Checkbox
+        name="doNotMessage"
+        defaultChecked={profile.doNotMessage}
+        label="Don't send me WhatsApp messages or announcements · ما تبعتوليش رسايل واتساب أو إعلانات"
+        hint="You still get your wallet link if you ask the desk for it, and you can turn notifications off in your wallet."
+      />
       <Button type="submit" disabled={pending} className="justify-self-start">
         {pending ? "Saving…" : "Save"}
       </Button>

@@ -14,7 +14,7 @@ type Params = Record<string, string | string[] | undefined>;
 /** A room tag or QR opens /portal/wallet?checkin=BRANCH&room=3&via=nfc: one tap confirms the check-in. */
 function prefillFrom(params: Params): CheckInPrefill | null {
   const branch = Array.isArray(params.checkin) ? params.checkin[0] : params.checkin;
-  if (!branch || !(branch in BRANCH_LABELS)) return null;
+  if (!branch || !Object.hasOwn(BRANCH_LABELS, branch)) return null;
   const room = Number(Array.isArray(params.room) ? params.room[0] : params.room);
   const via = Array.isArray(params.via) ? params.via[0] : params.via;
   return { branch: branch as CheckInPrefill["branch"], room: Number.isInteger(room) && room > 0 ? room : null, via: via === "qr" ? "qr" : via === "nfc" ? "nfc" : null };

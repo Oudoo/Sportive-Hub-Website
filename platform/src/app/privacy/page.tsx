@@ -86,10 +86,10 @@ export default function PrivacyPage() {
         title="How long"
         ar="لحد إمتى"
         arBody={
-          <p>طول ما إنت عضو. لو طلبت نمسح بياناتك، بنمسح اسمك ورقمك وإيميلك وملاحظات جلساتك وبيانات جهازك ونقفل محفظتك خلال ٣٠ يوم. بنفضل محتفظين بأرقام الزيارات والمدفوعات من غير اسم، علشان حسابات العيادة.</p>
+          <p>طول ما إنت عضو. لو طلبت نمسح بياناتك، خلال ٣٠ يوم بنمسح اسمك ورقمك وإيميلك وملاحظات جلساتك وبيانات جهازك، ونقفل محفظتك، ونبلّغ نظام الحجز المربوط يمسح نسخته. بنفضل محتفظين بأرقام الزيارات والمدفوعات من غير اسم، علشان حسابات العيادة.</p>
         }
       >
-        <p>For as long as you are a member. If you ask us to delete your data, we erase your name, number, email, session notes and device details and close your wallet within 30 days. We keep the visit and payment totals, without your name, for the clinic&apos;s accounts.</p>
+        <p>For as long as you are a member. If you ask us to delete your data, within 30 days we erase your name, number, email, session notes and device details, close your wallet, and tell any connected booking system to delete its copy. We keep the visit and payment totals, without your name, for the clinic&apos;s accounts.</p>
       </Section>
 
       <Section
@@ -97,7 +97,9 @@ export default function PrivacyPage() {
         ar="حقوقك"
         arBody={
           <>
-            <p>تقدر تشوف بياناتك في محفظتك، أو تطلب نسخة منها من الاستقبال. تقدر تصحّحها من صفحة حسابك أو من الاستقبال. تقدر تطلب مسحها، أو توقّف الرسايل، في أي وقت.</p>
+            <p>تقدر تشوف بياناتك في محفظتك، أو تطلب نسخة منها من الاستقبال. تقدر تصحّحها من صفحة حسابك أو من الاستقبال.</p>
+            <p>توقّف الرسايل في أي وقت: علّم على &quot;ما تبعتوليش رسايل واتساب أو إعلانات&quot; في صفحة حسابك، أو قول للاستقبال. وتقدر تقفل الإشعارات من محفظتك.</p>
+            <p>تقدر تطلب مسح بياناتك في أي وقت.</p>
             <p>
               كلّمنا على واتساب{" "}
               <a href={whatsapp} className="underline underline-offset-4">
@@ -112,7 +114,9 @@ export default function PrivacyPage() {
           </>
         }
       >
-        <p>See your details in your wallet, or ask the front desk for a copy. Correct them on your account page or at the desk. Ask us to delete them, or to stop messages, at any time.</p>
+        <p>See your details in your wallet, or ask the front desk for a copy. Correct them on your account page or at the desk.</p>
+        <p>Stop messages at any time: tick &quot;Don&apos;t send me WhatsApp messages or announcements&quot; on your account page, or tell the desk. Turn notifications off in your wallet.</p>
+        <p>Ask us to delete your data at any time.</p>
         <p>
           Message us on WhatsApp at{" "}
           <a href={whatsapp} className="underline underline-offset-4">

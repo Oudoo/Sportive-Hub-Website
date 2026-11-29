@@ -209,6 +209,12 @@ model User {
   /// The Google Wallet object id once the member saved their pass.
   googleWalletObjectId String? @db.VarChar(120)
 
+  // --- Messages -----------------------------------------------------------
+  /// The member asked not to be messaged (see /privacy): no WhatsApp buttons in the CRM or the
+  /// scanner's resend, no announcement pushes. Set by the member in their account or by the desk.
+  doNotMessage   Boolean   @default(false)
+  doNotMessageAt DateTime?
+
   // --- Referral programme -------------------------------------------------
   /// Shareable code in the form SPORT-XXXXXX. Only patients get one; the team has null.
   referralCode String? @unique @db.VarChar(16)
@@ -258,6 +264,13 @@ model User {
 }
 
 /// One-time backup codes for two-factor sign-in. Stored hashed; a used code keeps its row with usedAt set.
+/// A keyed hash (HMAC with AUTH_SECRET) of an erased member's external id or email, so an
+/// automatic sync cannot import them again (see eraseMember). Says nothing about the person on its own.
+model ErasedIdentity {
+  marker    String   @id @db.VarChar(64)
+  createdAt DateTime @default(now())
+}
+
 model RecoveryCode {
   id       String    @id @default(cuid())
   userId   String

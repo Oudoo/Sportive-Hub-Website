@@ -44,26 +44,46 @@ export function westernDigits(raw: string): string {
   });
 }
 
+/** What a typed phone number may contain besides digits: spaces, + - ( ) . / and the invisible direction marks WhatsApp pastes. */
+const PHONE_CHARACTERS = /^[\s+\-().\/\u200E\u200F\u202A-\u202E\u2066-\u2069\d\u0660-\u0669\u06F0-\u06F9]+$/;
+
 /**
- * Normalises a phone number to E.164. Egyptian mobiles are the common case, however
- * they are typed: "010 1234 5678", "٠١٠ ١٢٣٤ ٥٦٧٨", "+20 10 1234 5678", "+20 010 1234 5678",
- * "0020 10 1234 5678" and "20 10 1234 5678" all become "+201012345678".
- * Other countries need their code ("+971 50…" or "00971 50…"). Anything else is null.
+ * True for a valid Egyptian number in E.164 digits (no "+"): a mobile is 20 + 1[0125] + 8 digits,
+ * a landline 20 + area code (2-9…) + subscriber, 11 digits in all.
  */
-export function normalizePhone(raw: string): string | null {
+function isEgyptian(digits: string, mobileOnly: boolean): boolean {
+  if (/^201[0125]\d{8}$/.test(digits)) return true;
+  return !mobileOnly && /^20[2-9]\d{8}$/.test(digits);
+}
+
+/**
+ * Normalises a phone number to E.164. Egyptian numbers are the common case, however they
+ * are typed: "010 1234 5678", "٠١٠ ١٢٣٤ ٥٦٧٨", "+20 10 1234 5678", "+20 010 1234 5678",
+ * "+010 1234 5678", "0020 10 1234 5678" and "20 10 1234 5678" all become "+201012345678".
+ * Other countries need their code ("+971 50…" or "00971 50…"). Anything else, including
+ * text around the digits or an Egyptian number of the wrong length, is null.
+ * `mobile`: refuse Egyptian landlines (the wallet link goes to WhatsApp).
+ */
+export function normalizePhone(raw: string, options: { mobile?: boolean } = {}): string | null {
+  if (!PHONE_CHARACTERS.test(raw)) return null;
   const text = westernDigits(raw);
   let number = text.replace(/\D/g, "");
   if (!number) return null;
-  // A "+" before the first digit, even after a bracket or the invisible direction marks WhatsApp pastes.
+  // A "+" before the first digit, even after a bracket or a direction mark.
   let international = /^\D*\+/.test(text);
-  if (!international && number.startsWith("00")) {
-    number = number.slice(2);
+  if (number.startsWith("00")) {
+    number = number.slice(2); // 0020…, +0020…
     international = true;
+  } else if (international && number.startsWith("0")) {
+    international = false; // "+010…": a local number with a stray plus
   }
-  if (number.startsWith("200") && number.length === 13) number = "20" + number.slice(3); // +20 010…: the 0 is the trunk prefix
-  else if (!international && number.startsWith("0") && number.length === 11) number = "20" + number.slice(1); // 010…
-  else if (!international && number.startsWith("1") && number.length === 10) number = "20" + number; // 10…
-  else if (!international && !(number.startsWith("20") && number.length === 12)) return null; // no country code and not Egyptian
+  if (!international) {
+    if (/^0\d{9,10}$/.test(number)) number = "20" + number.slice(1); // 010 1234 5678, 02 1234 5678
+    else if (/^1\d{9}$/.test(number)) number = "20" + number; // 10 1234 5678
+    else if (!number.startsWith("20")) return null; // no country code and not Egyptian
+  }
+  if (/^200\d{9,10}$/.test(number)) number = "20" + number.slice(3); // +20 010…: the 0 is the trunk prefix
+  if (number.startsWith("20")) return isEgyptian(number, !!options.mobile) ? "+" + number : null;
   if (number.length < 8 || number.length > 15) return null;
   return "+" + number;
 }

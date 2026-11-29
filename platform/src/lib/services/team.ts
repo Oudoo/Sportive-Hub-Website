@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
-import { generateMemberCode, normalizePhone } from "@/lib/member";
+import { generateMemberCode } from "@/lib/member";
+import { optionalPhoneOr422 } from "@/lib/services/phone";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
 import { safeUserSelect, type SafeUser } from "@/lib/serialize";
@@ -26,7 +27,7 @@ export type TeamRow = Awaited<ReturnType<typeof listTeam>>[number];
 export async function createTeamMember(input: TeamCreateInput, ctx: ActionContext): Promise<{ user: SafeUser; invite: { url: string; expiresAt: Date } }> {
   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
   if (existing) throw new HttpError(409, "An account with this email already exists", [{ path: "email", message: "Already registered" }]);
-  const phone = input.phone ? normalizePhone(input.phone) : null;
+  const phone = optionalPhoneOr422(input.phone) ?? null;
   const user = await prisma.user.create({
     data: {
       email: input.email,

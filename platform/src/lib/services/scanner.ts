@@ -27,6 +27,8 @@ export type MemberSummary = {
   fullName: string;
   memberCode: string;
   phone: string | null;
+  /** The member asked not to be messaged (see /privacy). */
+  doNotMessage: boolean;
   focusArea: string | null;
   preferredBranch: Branch | null;
   tier: ReturnType<typeof getTier>;
@@ -59,7 +61,7 @@ async function summarize(userId: string): Promise<MemberSummary | null> {
   const user = await prisma.user.findFirst({
     where: { id: userId, role: "PATIENT" },
     select: {
-      id: true, fullName: true, memberCode: true, phone: true, focusArea: true, preferredBranch: true, loyaltyPoints: true, lifetimePoints: true, stampCount: true, lastVisitAt: true, referralQualifiedAt: true, isActive: true,
+      id: true, fullName: true, memberCode: true, phone: true, focusArea: true, preferredBranch: true, loyaltyPoints: true, lifetimePoints: true, stampCount: true, lastVisitAt: true, referralQualifiedAt: true, isActive: true, doNotMessage: true,
       referredBy: { select: { fullName: true } },
       sessions: { orderBy: { startsAt: "desc" }, take: 3, select: { id: true, type: true, startsAt: true, status: true } },
       checkIns: { where: { status: "PENDING", createdAt: { gte: new Date(Date.now() - 3 * 60 * 60 * 1000) } }, orderBy: { createdAt: "desc" }, take: 1, select: { id: true, roomNumber: true, branch: true, createdAt: true } },
@@ -79,6 +81,7 @@ async function summarize(userId: string): Promise<MemberSummary | null> {
     fullName: user.fullName,
     memberCode: user.memberCode,
     phone: user.phone,
+    doNotMessage: user.doNotMessage,
     focusArea: user.focusArea,
     preferredBranch: user.preferredBranch,
     tier: getTier(user.lifetimePoints, settings),

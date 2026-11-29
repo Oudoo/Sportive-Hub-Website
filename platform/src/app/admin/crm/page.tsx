@@ -100,7 +100,9 @@ export default async function CrmPage({ searchParams }: { searchParams: Promise<
                     </div>
                   </Td>
                   <Td>
-                    {m.phone ? (
+                    {m.doNotMessage ? (
+                      <Badge tone="warn">Asked not to be messaged</Badge>
+                    ) : m.phone ? (
                       <div className="flex flex-wrap gap-1">
                         <a className={WA_BUTTON} href={m.whatsapp.general} target="_blank" rel="noopener">
                           Message

@@ -130,7 +130,7 @@ export function Checkbox({ label, hint, ...props }: InputHTMLAttributes<HTMLInpu
       <input type="checkbox" {...props} className="mt-1 h-4 w-4 accent-olive" />
       <span>
         {label}
-        {hint && <span className="block text-xs text-olive/80">{hint}</span>}
+        {hint && <span className="block text-xs text-olive">{hint}</span>}
       </span>
     </label>
   );

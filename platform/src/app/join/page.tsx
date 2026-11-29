@@ -17,7 +17,14 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 
 /** Where to go after joining: only the member's own portal, e.g. a room check-in they scanned before joining. */
 function safePortalNext(value: string | undefined): string | undefined {
-  return value && value.startsWith("/portal/") && !/\/\/|\\|\.\./.test(value) ? value : undefined;
+  if (!value || !value.startsWith("/portal/") || /\/\/|\\/.test(value)) return undefined;
+  // Resolve it the way the browser will ("/portal/%2e%2e/m/x" is "/m/x") and check again.
+  try {
+    const url = new URL(value, "https://app.invalid");
+    return url.origin === "https://app.invalid" && url.pathname.startsWith("/portal/") ? url.pathname + url.search : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

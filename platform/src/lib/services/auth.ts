@@ -8,7 +8,7 @@ import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
 import { applyReferral, getSettings } from "@/lib/loyalty";
-import { generateMemberCode, normalizePhone } from "@/lib/member";
+import { generateMemberCode } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
@@ -23,6 +23,7 @@ import {
   verifyTotp,
 } from "@/lib/security/totp";
 import { safeUserSelect, type SafeUser } from "@/lib/serialize";
+import { phoneOr422 } from "@/lib/services/phone";
 import type { InviteAcceptInput, LoginInput, PasswordChangeInput, RegisterInput } from "@/lib/validation";
 
 /** Five wrong passwords in a row lock the account for fifteen minutes. */
@@ -70,7 +71,7 @@ export async function registerPatient(input: RegisterInput, ctx: ActionContext):
             email: input.email,
             passwordHash,
             fullName: input.fullName,
-            phone: input.phone ? (normalizePhone(input.phone) ?? input.phone) : input.phone,
+            phone: input.phone ? phoneOr422(input.phone) : input.phone,
             role: "PATIENT",
             joinedVia: "registration",
             memberCode: generateMemberCode(),

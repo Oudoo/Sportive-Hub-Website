@@ -414,6 +414,7 @@ function MemberPanel({ member, staff, busy, onAct, primaryIsLog }: { member: Mem
             {member.pendingCheckIn && <Badge tone="good">Checked in{member.pendingCheckIn.roomNumber ? ` · room ${member.pendingCheckIn.roomNumber}` : ""}</Badge>}
             {member.referral && !member.referral.qualified && <Badge tone="warn">Referred by {member.referral.referrerName} · referrer not paid yet</Badge>}
             {oneAway && <Badge tone="info">One stamp from the gift</Badge>}
+            {member.doNotMessage && <Badge tone="warn">Asked not to be messaged</Badge>}
           </div>
           <div className="mt-3">
             <WalletLinkButton memberId={member.id} phone={member.phone} firstName={member.fullName.split(" ")[0] ?? member.fullName} />

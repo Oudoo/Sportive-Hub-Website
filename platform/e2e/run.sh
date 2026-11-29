@@ -55,6 +55,7 @@ echo "=== phone numbers"
 npx tsx e2e/phone.test.ts | tee "$OUT/phone.txt" || failed+=("phone")
 
 suite signup python3 e2e/signup-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
+suite privacy python3 e2e/privacy-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite loyalty python3 e2e/loyalty-test.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite platform python3 e2e/platform-test.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite pages node e2e/pages-test.js "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" "$DEMO_EMAIL" "$DEMO_PASSWORD"

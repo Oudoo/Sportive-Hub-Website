@@ -20,7 +20,7 @@ export function qrSvg(text: string, cellSize = 5, level: "L" | "M" | "Q" | "H" =
  * inside the code, so it scans at an angle, under glare and whatever the card padding is.
  */
 export function printQrSvg(text: string): string {
-  return qrSvg(text, 8, "Q", 4);
+  return qrSvg(text, 8, "Q", 4 * 8); // the library counts the margin in pixels: 4 modules of 8
 }
 
 /** A standalone SVG file of a QR (white quiet zone included), for print shops and Canva. */
@@ -41,7 +41,7 @@ export function qrSvgFile(text: string): string {
 }
 
 export function isBranch(value: unknown): value is Branch {
-  return typeof value === "string" && value in BRANCH_LABELS;
+  return typeof value === "string" && Object.hasOwn(BRANCH_LABELS, value);
 }
 
 /**

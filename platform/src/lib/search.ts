@@ -29,11 +29,13 @@ function likeClause(column: string, pattern: string): Prisma.Sql {
  * "0101 234", "٠١٠١٢٣٤" and "0020 101" all become "101234…". Null when `q` is not a number.
  */
 function phoneFragment(q: string): string | null {
-  const text = westernDigits(q).trim();
-  if (!/^[\d\s()+-]+$/.test(text)) return null;
+  // Digits in any script; spaces, + - ( ) . / and the invisible direction marks WhatsApp pastes.
+  const text = westernDigits(q).replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "").trim();
+  if (!/^[\d\s()+\-./]+$/.test(text)) return null;
   let digits = text.replace(/\D/g, "");
-  if (digits.startsWith("00")) digits = digits.slice(2);
-  else if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.startsWith("00")) digits = digits.slice(2); // 0020…
+  if (digits.startsWith("200")) digits = "20" + digits.slice(3); // +20 010…
+  else if (digits.startsWith("0")) digits = digits.slice(1); // 010…
   return digits.length >= 4 ? digits : null;
 }
 
