@@ -405,7 +405,9 @@ async function apiLogin(request, email, password) {
           await page.getByText(`Type ${body.user.memberCode} to confirm`).first().waitFor();
           await page.fill("#confirm", body.user.memberCode.toLowerCase());
           await page.getByRole("button", { name: "Erase for good" }).click();
-          await page.getByText(/Erased\. The name, number/).waitFor();
+          await page.getByText(/The name, number, email, session notes and device details are gone/).first().waitFor();
+          await page.reload();
+          await page.getByText("Erased at the member's request").waitFor();
           const wallet = await guest.request.get(base + "/portal/wallet", { maxRedirects: 0 });
           expect([302, 303, 307, 308].includes(wallet.status()), `erased member's phone still opens the wallet (${wallet.status()})`);
           const look = await page.request.post(base + "/api/admin/scanner/inspect", { data: { code: body.user.memberCode }, headers: { Origin: base } });

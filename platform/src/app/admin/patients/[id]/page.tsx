@@ -164,10 +164,19 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             />
           </Card>
 
-          {viewer.role === "ADMIN" && patient.isActive && patient.fullName !== ERASED_NAME && (
-            <Card title="Delete at the member's request">
-              <EraseMember patientId={patient.id} memberCode={patient.memberCode} name={firstNameOf(patient.fullName)} />
+          {patient.fullName === ERASED_NAME && !patient.isActive ? (
+            <Card title="Erased at the member's request">
+              <p className="text-sm text-olive">
+                The name, number, email, session notes and device details are gone and every wallet link stopped working. Visits, points and payments stay here as anonymous rows so the clinic&apos;s totals still add up.
+              </p>
             </Card>
+          ) : (
+            viewer.role === "ADMIN" &&
+            patient.isActive && (
+              <Card title="Delete at the member's request">
+                <EraseMember patientId={patient.id} memberCode={patient.memberCode} name={firstNameOf(patient.fullName)} />
+              </Card>
+            )
           )}
 
           <Card title="Referrals">
