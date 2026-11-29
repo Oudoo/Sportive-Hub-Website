@@ -8,11 +8,19 @@ export type Branch = keyof typeof BRANCH_LABELS;
  * Any text as an inline QR SVG (no network, works offline once the page is cached).
  * `level` Q survives a crease, a reflection or a smudge on a printed poster.
  */
-export function qrSvg(text: string, cellSize = 5, level: "L" | "M" | "Q" | "H" = "M"): string {
+export function qrSvg(text: string, cellSize = 5, level: "L" | "M" | "Q" | "H" = "M", margin = 0): string {
   const qr = qrcode(0, level);
   qr.addData(text);
   qr.make();
-  return qr.createSvgTag({ cellSize, margin: 0, scalable: true });
+  return qr.createSvgTag({ cellSize, margin, scalable: true });
+}
+
+/**
+ * A QR for paper: level Q, with the 4-module white quiet zone the QR standard asks for drawn
+ * inside the code, so it scans at an angle, under glare and whatever the card padding is.
+ */
+export function printQrSvg(text: string): string {
+  return qrSvg(text, 8, "Q", 4);
 }
 
 /** A standalone SVG file of a QR (white quiet zone included), for print shops and Canva. */

@@ -5,7 +5,7 @@ import { JoinPoster, RoomCards } from "@/components/qr/Posters";
 import { Card, Code, PageTitle, buttonClass, cx } from "@/components/ui";
 import { requireStaffPage } from "@/lib/auth/page";
 import { BRANCH_LABELS } from "@/lib/format";
-import { isBranch, joinQrUrl, printableHost, qrSvg, roomQrUrl, type Branch } from "@/lib/qr";
+import { isBranch, joinQrUrl, printQrSvg, printableHost, roomQrUrl, type Branch } from "@/lib/qr";
 
 export const metadata: Metadata = { title: "Print QR codes" };
 
@@ -44,7 +44,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<P
           <p className="text-sm text-olive">New clients scan it, type their name and mobile number, and their membership wallet opens on their phone. They are tagged “joined via QR”{branch ? ` with ${BRANCH_LABELS[branch]} as their branch` : ""}.</p>
           <div className="mt-4 grid gap-5 md:grid-cols-[auto_minmax(0,1fr)] md:items-start">
             <div className="overflow-hidden rounded-sm border border-charcoal/15 shadow-sm" style={{ width: "210mm", zoom: 0.42 }} aria-label="Poster preview">
-              <JoinPoster qrSvg={qrSvg(joinUrl, 8, "Q")} address={`${printableHost()}/join`} branch={branch} />
+              <JoinPoster qrSvg={printQrSvg(joinUrl)} address={`${printableHost()}/join`} branch={branch} />
             </div>
             <div className="grid content-start gap-3">
               <a href={printJoin("poster")} target="_blank" rel="noopener" className={buttonClass("primary", "justify-start")}>
@@ -84,7 +84,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<P
             </button>
           </form>
           <div className="mt-4 overflow-hidden rounded-sm border border-charcoal/15 shadow-sm" style={{ width: "210mm", zoom: 0.3 }} aria-label="Room cards preview">
-            <RoomCards branch={roomBranch} rooms={rooms.slice(0, 4).map((room) => ({ room, qrSvg: qrSvg(roomQrUrl(roomBranch, room, "qr"), 8, "Q") }))} />
+            <RoomCards branch={roomBranch} rooms={rooms.slice(0, 4).map((room) => ({ room, qrSvg: printQrSvg(roomQrUrl(roomBranch, room, "qr")) }))} />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`/print/qr?kind=rooms&branch=${roomBranch}&rooms=1-${roomCount}&auto=1`} target="_blank" rel="noopener" className={buttonClass("primary")}>

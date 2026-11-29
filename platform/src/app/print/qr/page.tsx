@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JoinCards, JoinPoster, RoomCards } from "@/components/qr/Posters";
 import { AutoPrint, PrintButton } from "@/components/qr/PrintControls";
 import { requireStaffPage } from "@/lib/auth/page";
-import { isBranch, joinQrUrl, printableHost, qrSvg, roomQrUrl } from "@/lib/qr";
+import { isBranch, joinQrUrl, printQrSvg, printableHost, roomQrUrl } from "@/lib/qr";
 
 export const metadata: Metadata = { title: "Print QR codes" };
 
@@ -60,9 +60,9 @@ export default async function PrintQrPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      {kind === "join" && layout === "poster" && <JoinPoster qrSvg={qrSvg(joinQrUrl(branch), 8, "Q")} address={address} branch={branch} />}
-      {kind === "join" && layout === "cards" && <JoinCards qrSvg={qrSvg(joinQrUrl(branch), 8, "Q")} address={address} branch={branch} />}
-      {kind === "rooms" && <RoomCards branch={branch ?? "SHEIKH_ZAYED"} rooms={parseRooms(one(params.rooms)).map((room) => ({ room, qrSvg: qrSvg(roomQrUrl(branch ?? "SHEIKH_ZAYED", room, "qr"), 8, "Q") }))} />}
+      {kind === "join" && layout === "poster" && <JoinPoster qrSvg={printQrSvg(joinQrUrl(branch))} address={address} branch={branch} />}
+      {kind === "join" && layout === "cards" && <JoinCards qrSvg={printQrSvg(joinQrUrl(branch))} address={address} branch={branch} />}
+      {kind === "rooms" && <RoomCards branch={branch ?? "SHEIKH_ZAYED"} rooms={parseRooms(one(params.rooms)).map((room) => ({ room, qrSvg: printQrSvg(roomQrUrl(branch ?? "SHEIKH_ZAYED", room, "qr")) }))} />}
       {auto && <AutoPrint />}
     </div>
   );

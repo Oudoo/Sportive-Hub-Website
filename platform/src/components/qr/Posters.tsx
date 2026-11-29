@@ -68,8 +68,8 @@ export function JoinPoster({ qrSvg, address, branch }: { qrSvg: string; address:
       <Ar style={{ marginTop: "3mm", fontSize: "21pt", lineHeight: 1.35, fontWeight: 600, textAlign: "right" }}>امسح الكود وانضم لمكافآت سبورتيف هب</Ar>
 
       <div style={{ display: "flex", justifyContent: "center", marginTop: "8mm" }}>
-        <div style={{ background: "#ffffff", border: `1.2mm solid ${OLIVE}`, borderRadius: "6mm", padding: "7mm", textAlign: "center" }}>
-          <Qr svg={qrSvg} size="86mm" />
+        <div style={{ background: "#ffffff", border: `1.2mm solid ${OLIVE}`, borderRadius: "6mm", padding: "3mm 3mm 5mm", textAlign: "center" }}>
+          <Qr svg={qrSvg} size="92mm" />
           <div style={{ marginTop: "4mm", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "12pt", color: OLIVE }}>{address}</div>
         </div>
       </div>
@@ -113,8 +113,8 @@ export function JoinPoster({ qrSvg, address, branch }: { qrSvg: string; address:
 export function JoinCards({ qrSvg, address, branch }: { qrSvg: string; address: string; branch: Branch | null }) {
   const card = (key: string) => (
     <div key={key} style={{ height: "148.5mm", boxSizing: "border-box", padding: "12mm 14mm", display: "grid", gridTemplateColumns: "72mm 1fr", gap: "9mm", alignItems: "center" }}>
-      <div style={{ background: "#ffffff", border: `1mm solid ${OLIVE}`, borderRadius: "5mm", padding: "5mm", textAlign: "center" }}>
-        <Qr svg={qrSvg} size="60mm" />
+      <div style={{ background: "#ffffff", border: `1mm solid ${OLIVE}`, borderRadius: "5mm", padding: "2mm 2mm 4mm", textAlign: "center" }}>
+        <Qr svg={qrSvg} size="64mm" />
         <div style={{ marginTop: "3mm", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "9pt", color: OLIVE }}>{address}</div>
       </div>
       <div style={{ display: "grid", gap: "3mm" }}>
@@ -170,8 +170,8 @@ export function RoomCards({ rooms, branch }: { rooms: Array<{ room: number; qrSv
                   غرفة {room.toLocaleString("ar-EG")}
                 </span>
               </div>
-              <div style={{ background: "#ffffff", border: `0.8mm solid ${OLIVE}`, borderRadius: "4mm", padding: "4mm" }}>
-                <Qr svg={qrSvg} size="52mm" />
+              <div style={{ background: "#ffffff", border: `0.8mm solid ${OLIVE}`, borderRadius: "4mm", padding: "1.5mm" }}>
+                <Qr svg={qrSvg} size="56mm" />
               </div>
               <div style={{ fontSize: "10.5pt", fontWeight: 500, lineHeight: 1.3 }}>Members: scan when you arrive</div>
               <Ar style={{ fontSize: "10.5pt", lineHeight: 1.45, color: OLIVE }}>الأعضاء: امسح الكود أول ما توصل</Ar>
