@@ -175,9 +175,14 @@ export function ScannerApp({ initialCode, staff }: { initialCode: string | null;
             <h1 className="text-3xl font-medium tracking-tight">Scanner</h1>
             <p className="mt-1 text-sm text-olive">Scan the member&apos;s wallet QR, a voucher or a partner coupon, or search by name or phone.</p>
           </div>
-          <Link href="/admin/patients?new=member" className="text-sm text-olive underline underline-offset-4">
-            New member
-          </Link>
+          <div className="flex gap-4 text-sm">
+            <Link href="/admin/qr" className="text-olive underline underline-offset-4">
+              Print the join QR
+            </Link>
+            <Link href="/admin/patients?new=member" className="text-olive underline underline-offset-4">
+              New member
+            </Link>
+          </div>
         </div>
 
         <form onSubmit={onSubmitCode} className="relative grid gap-2">

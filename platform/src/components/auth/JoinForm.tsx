@@ -7,7 +7,7 @@ import { Alert, Button, Field, Input, Select, cx } from "@/components/ui";
 import { BRANCH_LABELS, FOCUS_AREAS, FOCUS_AREA_LABELS, type FocusArea, type JoinSource } from "@/lib/format";
 
 /** Name + mobile number. The member is signed in straight away and lands on their wallet. */
-export function JoinForm({ referralCode, source, focusArea: initialFocus, painMapPoints, welcomePoints }: { referralCode?: string; source?: JoinSource; focusArea?: FocusArea; painMapPoints: number; welcomePoints: number }) {
+export function JoinForm({ referralCode, source, focusArea: initialFocus, branch, painMapPoints, welcomePoints }: { referralCode?: string; source?: JoinSource; focusArea?: FocusArea; branch?: keyof typeof BRANCH_LABELS; painMapPoints: number; welcomePoints: number }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -71,7 +71,7 @@ export function JoinForm({ referralCode, source, focusArea: initialFocus, painMa
       </div>
 
       <Field label="Your branch" htmlFor="preferredBranch" error={error?.field("preferredBranch")}>
-        <Select id="preferredBranch" name="preferredBranch" defaultValue="">
+        <Select id="preferredBranch" name="preferredBranch" defaultValue={branch ?? ""}>
           <option value="">Either</option>
           {Object.entries(BRANCH_LABELS).map(([value, label]) => (
             <option key={value} value={value}>

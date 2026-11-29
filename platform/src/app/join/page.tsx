@@ -7,6 +7,7 @@ import { JoinForm } from "@/components/auth/JoinForm";
 import { getSessionUser, homeFor } from "@/lib/auth/session";
 import { FOCUS_AREAS, JOIN_SOURCES, type FocusArea, type JoinSource } from "@/lib/format";
 import { getSettings } from "@/lib/loyalty";
+import { isBranch } from "@/lib/qr";
 import { REFERRAL_CODE_PATTERN, REFERRAL_COOKIE, normalizeReferralCode } from "@/lib/referral";
 
 export const metadata: Metadata = { title: "Join" };
@@ -28,6 +29,8 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   const source = sourceRaw && (JOIN_SOURCES as readonly string[]).includes(sourceRaw) ? (sourceRaw as JoinSource) : undefined;
   const focusRaw = one(params.focus);
   const focus = focusRaw && (FOCUS_AREAS as readonly string[]).includes(focusRaw) ? (focusRaw as FocusArea) : undefined;
+  const branchRaw = one(params.branch);
+  const branch = isBranch(branchRaw) ? branchRaw : undefined;
 
   return (
     <AuthShell
@@ -43,7 +46,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         </>
       }
     >
-      <JoinForm referralCode={ref} source={source} focusArea={focus} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
+      <JoinForm referralCode={ref} source={source} focusArea={focus} branch={branch} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
     </AuthShell>
   );
 }

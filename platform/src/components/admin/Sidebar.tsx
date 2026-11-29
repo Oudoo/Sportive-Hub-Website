@@ -21,6 +21,7 @@ const GROUPS: ReadonlyArray<Group> = [
       { href: "/admin/patients", label: "Patients", icon: "patients" },
       { href: "/admin/packs", label: "Course packs", icon: "packs" },
       { href: "/admin/crm", label: "Regulars & WhatsApp", icon: "crm" },
+      { href: "/admin/qr", label: "Print QR codes", icon: "qr" },
     ],
   },
   {

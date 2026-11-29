@@ -96,3 +96,10 @@ body {
     animation: none;
   }
 }
+
+/* Arabic text (posters, WhatsApp templates, the join page). */
+.ar {
+  font-family: "IBM Plex Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+}

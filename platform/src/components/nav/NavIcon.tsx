@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export type NavIconName = "overview" | "scanner" | "sessions" | "patients" | "packs" | "crm" | "loyalty" | "partners" | "team" | "updates" | "integrations" | "activity" | "wallet" | "rewards" | "refer" | "history" | "account" | "menu" | "close";
+export type NavIconName = "overview" | "scanner" | "sessions" | "patients" | "packs" | "crm" | "loyalty" | "partners" | "team" | "updates" | "integrations" | "activity" | "qr" | "wallet" | "rewards" | "refer" | "history" | "account" | "menu" | "close";
 
 const PATHS: Record<NavIconName, string> = {
   overview: "M4 5h6v6H4zM14 5h6v4h-6zM14 13h6v6h-6zM4 15h6v4H4z",
@@ -15,6 +15,7 @@ const PATHS: Record<NavIconName, string> = {
   updates: "M4 10v4h3l7 4V6l-7 4H4zM17 9.5a3.5 3.5 0 0 1 0 5",
   integrations: "M9 4v4M15 4v4M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v3",
   activity: "M4 6h16M4 12h10M4 18h13",
+  qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z",
   wallet: "M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7zM4 7a2 2 0 0 1 2-2h11v2M15 13h5",
   rewards: "M3.5 11h17v9.5h-17zM2.5 7h19v4h-19zM12 7v13.5",
   refer: "M16 6a2.5 2.5 0 1 0 0 .1M6 12a2.5 2.5 0 1 0 0 .1M16 18a2.5 2.5 0 1 0 0 .1M8.2 10.9l5.6-3.3M8.2 13.1l5.6 3.3",

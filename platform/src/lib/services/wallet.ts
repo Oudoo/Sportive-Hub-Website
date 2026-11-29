@@ -1,4 +1,4 @@
-import qrcode from "qrcode-generator";
+import { qrSvg } from "@/lib/qr";
 import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { getSettings, getTier, promoActive, sessionPointsFor, tierLadder } from "@/lib/loyalty";
@@ -22,13 +22,7 @@ import type { z } from "zod";
  * check-in that tells the front desk a member has arrived.
  */
 
-/** Any text as an inline QR SVG (no network, works offline once the page is cached). */
-export function qrSvg(text: string, cellSize = 5): string {
-  const qr = qrcode(0, "M");
-  qr.addData(text);
-  qr.make();
-  return qr.createSvgTag({ cellSize, margin: 0, scalable: true });
-}
+export { qrSvg };
 
 /** The member QR: a scanner link carrying the member code. */
 export function memberQrSvg(memberCode: string): string {
