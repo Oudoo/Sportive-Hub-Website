@@ -304,6 +304,9 @@ export const auditQuerySchema = paginationSchema.extend({
 
 export { FOCUS_AREAS, JOIN_SOURCES };
 
+/** Erasing a member: the member code, typed by an admin to confirm. */
+export const eraseMemberSchema = z.object({ confirm: z.string().trim().min(1, "Type the member code to confirm").max(32) });
+
 /** Passwordless join: name + phone, from the website, the pain map or a counter QR. */
 export const joinSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your name").max(120),

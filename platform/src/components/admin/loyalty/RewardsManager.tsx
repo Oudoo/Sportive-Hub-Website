@@ -181,7 +181,7 @@ export function RewardsManager({ rewards }: { rewards: RewardRow[] }) {
           </thead>
           <tbody>
             {rewards.map((reward) => (
-              <tr key={reward.id} className={reward.isActive ? "" : "opacity-60"}>
+              <tr key={reward.id} className={reward.isActive ? "" : "bg-charcoal/5"}>
                 <Td>
                   <div className="font-medium">{reward.name}</div>
                   <div className="text-xs text-olive">

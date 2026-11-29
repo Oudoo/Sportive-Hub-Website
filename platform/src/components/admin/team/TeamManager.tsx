@@ -69,7 +69,7 @@ export function TeamManager({ team, meId }: { team: Member[]; meId: string }) {
 
       <ul className="divide-y divide-charcoal/10 text-sm">
         {team.map((m) => (
-          <li key={m.id} className={"flex flex-wrap items-center justify-between gap-3 py-3 " + (m.isActive ? "" : "opacity-60")}>
+          <li key={m.id} className={"flex flex-wrap items-center justify-between gap-3 py-3 " + (m.isActive ? "" : "bg-charcoal/5 px-2")}>
             <div>
               <div className="font-medium">
                 {m.fullName}

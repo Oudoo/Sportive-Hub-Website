@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { api, ApiError } from "@/components/api";
 import { CameraScanner, useCameraSupport } from "@/components/CameraScanner";
 import { StampCard } from "@/components/portal/wallet/StampCard";
+import { WalletLinkButton } from "@/components/admin/scanner/WalletLinkButton";
 import { Alert, Badge, Button, Checkbox, Field, Input, Select, cx } from "@/components/ui";
 import { BRANCH_LABELS, PAYMENT_METHOD_LABELS, SESSION_TYPE_LABELS, TIER_TONE, formatDateTime, formatShortDate } from "@/lib/format";
 import type { Jsonified } from "@/lib/json";
@@ -295,7 +296,7 @@ export function ScannerApp({ initialCode, staff }: { initialCode: string | null;
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <div>
                     <div>
-                      <span className={e.meta.undoneAt ? "line-through opacity-60" : ""}>{ACTION_LABELS[e.action] ?? e.action}</span>
+                      <span className={e.meta.undoneAt ? "text-olive line-through" : ""}>{ACTION_LABELS[e.action] ?? e.action}</span>
                       {e.patient && <span className="ml-1 font-medium">{e.patient}</span>}
                       {typeof e.meta.points === "number" && e.action === "scanner.session_logged" && <span className="ml-1 text-olive">+{e.meta.points} pts</span>}
                     </div>
@@ -413,6 +414,9 @@ function MemberPanel({ member, staff, busy, onAct, primaryIsLog }: { member: Mem
             {member.pendingCheckIn && <Badge tone="good">Checked in{member.pendingCheckIn.roomNumber ? ` · room ${member.pendingCheckIn.roomNumber}` : ""}</Badge>}
             {member.referral && !member.referral.qualified && <Badge tone="warn">Referred by {member.referral.referrerName} · referrer not paid yet</Badge>}
             {oneAway && <Badge tone="info">One stamp from the gift</Badge>}
+          </div>
+          <div className="mt-3">
+            <WalletLinkButton memberId={member.id} phone={member.phone} firstName={member.fullName.split(" ")[0] ?? member.fullName} />
           </div>
         </div>
         <div className="w-40">

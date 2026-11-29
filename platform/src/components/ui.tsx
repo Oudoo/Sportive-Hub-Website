@@ -95,7 +95,7 @@ export function BiText({ text }: { text: string }) {
             {part}
           </span>
         ) : (
-          <span key={i} className="block">
+          <span key={i} className="block" lang="en" dir="ltr">
             {part}
           </span>
         ),
@@ -117,7 +117,7 @@ export function Field({ label, htmlFor, error, hint, children }: { label: ReactN
           <BiText text={error} />
         </p>
       ) : hint ? (
-        <p className="text-sm text-olive/80">{hint}</p>
+        <p className="text-sm text-olive">{hint}</p>
       ) : null}
     </div>
   );

@@ -36,24 +36,48 @@ export function isBranch(value: unknown): value is Branch {
   return typeof value === "string" && value in BRANCH_LABELS;
 }
 
+/**
+ * Client-facing base for printed and scanned links. The app lives on admin.sportive-hub.com,
+ * which reads oddly on a poster and in a camera preview, so production links use the public
+ * website, which forwards /join and /checkin to the app (public_html/.htaccess). Anywhere
+ * else (local, staging) the links point at the app itself.
+ */
+const SHORT_LINK_BASES: Record<string, string> = { "admin.sportive-hub.com": "https://sportive-hub.com" };
+
+export function linkBase(): string {
+  const app = new URL(getEnv().APP_URL);
+  return SHORT_LINK_BASES[app.host] ?? app.origin;
+}
+
 /** What the reception QR opens: the passwordless sign-up, tagged so the CRM knows it came from the counter. */
 export function joinQrUrl(branch?: Branch | null): string {
-  const url = new URL("/join", getEnv().APP_URL);
+  const url = new URL("/join", linkBase());
   url.searchParams.set("source", "qr");
   if (branch) url.searchParams.set("branch", branch);
   return url.toString();
 }
 
-/** What a room's QR or NFC tag opens: the member's wallet with a one-tap check-in for that room. */
+/**
+ * What a room's QR or NFC tag opens: /checkin, which forwards to the member's wallet with a
+ * one-tap check-in for that room (see src/app/checkin/route.ts).
+ */
 export function roomQrUrl(branch: Branch, room: number, via: "qr" | "nfc" = "qr"): string {
-  const url = new URL("/portal/wallet", getEnv().APP_URL);
-  url.searchParams.set("checkin", branch);
+  const url = new URL("/checkin", linkBase());
+  url.searchParams.set("branch", branch);
   url.searchParams.set("room", String(room));
   url.searchParams.set("via", via);
   return url.toString();
 }
 
+/** The wallet address a room link forwards to. */
+export function walletCheckInPath(branch: Branch, room: number | null, via: "qr" | "nfc" | null): string {
+  const params = new URLSearchParams({ checkin: branch });
+  if (room) params.set("room", String(room));
+  if (via) params.set("via", via);
+  return `/portal/wallet?${params.toString()}`;
+}
+
 /** The address printed under a QR, for people whose camera will not scan. */
 export function printableHost(): string {
-  return new URL(getEnv().APP_URL).host;
+  return new URL(linkBase()).host;
 }

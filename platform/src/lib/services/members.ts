@@ -99,6 +99,54 @@ export async function createMemberLink(userId: string, ctx: ActionContext): Prom
   return { url };
 }
 
+/** The name an erased member's record keeps, so totals and history still add up. */
+export const ERASED_NAME = "Erased member";
+
+/**
+ * Erases a member at their request (see /privacy): removes their name, number, email, notes
+ * and device details, closes the account and invalidates every wallet link and sign-in.
+ * Visits, points and payments stay as anonymous rows so the clinic's totals still add up.
+ * `confirm` must be the member code, so a slip of the mouse cannot erase someone.
+ */
+export async function eraseMember(userId: string, confirm: string, ctx: ActionContext): Promise<{ memberCode: string }> {
+  const user = await prisma.user.findFirst({ where: { id: userId, role: "PATIENT" }, select: { id: true, memberCode: true } });
+  if (!user) throw new HttpError(404, "Patient not found");
+  if (confirm.trim().toUpperCase() !== user.memberCode) {
+    throw new HttpError(422, "Validation failed", [{ path: "confirm", message: `Type ${user.memberCode} to confirm` }]);
+  }
+  const passwordHash = await unusablePasswordHash();
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: {
+        fullName: ERASED_NAME,
+        email: null,
+        phone: null,
+        passwordHash,
+        isActive: false,
+        focusArea: null,
+        preferredBranch: null,
+        externalSource: null,
+        externalId: null,
+        referralCode: null,
+        googleWalletObjectId: null,
+        totpSecret: null,
+        totpEnabledAt: null,
+        lockedUntil: null,
+        failedLogins: 0,
+        sessionVersion: { increment: 1 },
+      },
+    }),
+    prisma.recoveryCode.deleteMany({ where: { userId: user.id } }),
+    prisma.pushSubscription.deleteMany({ where: { userId: user.id } }),
+    prisma.session.updateMany({ where: { patientId: user.id }, data: { title: null, notes: null, externalSource: null, externalId: null } }),
+    prisma.checkIn.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "DISMISSED", resolvedAt: new Date() } }),
+    prisma.auditLog.updateMany({ where: { actorId: user.id }, data: { ip: null, userAgent: null } }),
+  ]);
+  await audit({ action: "member.erased", actor: ctx.actor, target: { type: "user", id: user.id }, request: ctx.request });
+  return { memberCode: user.memberCode };
+}
+
 /** The member a wallet link belongs to, if it is still valid. */
 export async function resolveMemberLink(token: string): Promise<SafeUser | null> {
   const claims = await verifyPurposeToken(token, "member");

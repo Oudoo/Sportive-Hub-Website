@@ -53,6 +53,8 @@ export const LIMITS = {
   /** Second-factor guesses per sign-in challenge. */
   twoFactorPerUser: { limit: 6, windowMs: 10 * 60_000 },
   registerPerIp: { limit: 10, windowMs: 60 * 60_000 },
+  /** Passwordless joins per IP. A reception sign-up session puts many clients on one clinic Wi-Fi. */
+  joinPerIp: { limit: 60, windowMs: 60 * 60_000 },
   passwordChangePerUser: { limit: 5, windowMs: 15 * 60_000 },
   invitePerIp: { limit: 20, windowMs: 60 * 60_000 },
   /** Any /api call per IP, applied in proxy.ts. */

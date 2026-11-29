@@ -185,7 +185,7 @@ export function WebhooksPanel({ hooks, events }: { hooks: Hook[]; events: Record
             {hooks.map((hook) => {
               const list = Array.isArray(hook.events) ? (hook.events as string[]) : [];
               return (
-                <tr key={hook.id} className={hook.isActive ? "" : "opacity-60"}>
+                <tr key={hook.id} className={hook.isActive ? "" : "bg-charcoal/5"}>
                   <Td>
                     <div className="font-medium">{hook.name}</div>
                     <div className="max-w-xs truncate text-xs text-olive" title={hook.url}>

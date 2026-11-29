@@ -41,24 +41,61 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   const focus = focusRaw && (FOCUS_AREAS as readonly string[]).includes(focusRaw) ? (focusRaw as FocusArea) : undefined;
   const branchRaw = one(params.branch);
   const branch = isBranch(branchRaw) ? branchRaw : undefined;
+  const arabicFirst = one(params.lang) === "ar";
+  // The same address with the other language, keeping every other parameter.
+  const other = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    const v = one(value);
+    if (key !== "lang" && v) other.set(key, v);
+  }
+  if (!arabicFirst) other.set("lang", "ar");
+  const switchHref = `/join${other.size ? `?${other.toString()}` : ""}`;
+  const englishTitle = "Join Sportive Hub rewards";
+  const arabicTitle = "انضم لمكافآت سبورتيف هب";
+  const englishLede = "Your name and mobile number. That's it: your wallet opens right away, with points for every visit, a stamp card and partner perks.";
+  const arabicLede = "اسمك ورقم موبايلك بس، ومحفظتك هتفتح على طول: نقاط مع كل زيارة، كارت أختام وخصومات من شركائنا.";
 
   return (
     <AuthShell
+      dir={arabicFirst ? "rtl" : undefined}
+      corner={
+        <Link href={switchHref} className="rounded-full border border-olive/40 px-3 py-0.5 text-olive hover:bg-pastel/50" lang={arabicFirst ? "en" : "ar"}>
+          {arabicFirst ? "English" : "عربي"}
+        </Link>
+      }
       title={
-        <>
-          Join Sportive Hub rewards
-          <span className="ar mt-1 block text-xl font-semibold" lang="ar" dir="rtl">
-            انضم لمكافآت سبورتيف هب
-          </span>
-        </>
+        arabicFirst ? (
+          <>
+            <span className="ar block font-semibold">{arabicTitle}</span>
+            <span className="mt-1 block text-right text-lg" dir="ltr" lang="en">
+              {englishTitle}
+            </span>
+          </>
+        ) : (
+          <>
+            {englishTitle}
+            <span className="ar mt-1 block text-xl font-semibold" lang="ar" dir="rtl">
+              {arabicTitle}
+            </span>
+          </>
+        )
       }
       lede={
-        <>
-          Your name and mobile number. That&apos;s it: your wallet opens right away, with points for every visit, a stamp card and partner perks.
-          <span className="ar mt-1 block" lang="ar" dir="rtl">
-            اسمك ورقم موبايلك بس، ومحفظتك هتفتح على طول: نقاط مع كل زيارة، كارت أختام وخصومات من شركائنا.
-          </span>
-        </>
+        arabicFirst ? (
+          <>
+            <span className="ar block">{arabicLede}</span>
+            <span className="mt-1 block text-right" dir="ltr" lang="en">
+              {englishLede}
+            </span>
+          </>
+        ) : (
+          <>
+            {englishLede}
+            <span className="ar mt-1 block" lang="ar" dir="rtl">
+              {arabicLede}
+            </span>
+          </>
+        )
       }
       footer={
         <>
@@ -73,7 +110,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         </>
       }
     >
-      <JoinForm referralCode={ref} source={source} focusArea={focus} branch={branch} next={next} staffPreview={staffPreview} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
+      <JoinForm referralCode={ref} source={source} focusArea={focus} branch={branch} next={next} staffPreview={staffPreview} arabicFirst={arabicFirst} painMapPoints={settings.painMapPoints} welcomePoints={settings.welcomePoints} />
     </AuthShell>
   );
 }

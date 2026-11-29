@@ -37,7 +37,7 @@ export function PatientList({ items, total, page, perPage, q }: { items: Patient
           </thead>
           <tbody>
             {items.map((p) => (
-              <tr key={p.id} className={p.isActive ? "" : "opacity-60"}>
+              <tr key={p.id} className={p.isActive ? "" : "bg-charcoal/5"}>
                 <Td>
                   <Link href={`/admin/patients/${p.id}`} className="font-medium underline underline-offset-4">
                     {p.fullName}

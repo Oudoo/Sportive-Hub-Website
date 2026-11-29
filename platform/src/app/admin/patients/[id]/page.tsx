@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EraseMember } from "@/components/admin/EraseMember";
 import { PatientActions } from "@/components/admin/PatientActions";
 import { PatientSecurity } from "@/components/admin/PatientSecurity";
 import { StampCard } from "@/components/portal/wallet/StampCard";
@@ -25,6 +26,7 @@ import { HttpError } from "@/lib/http";
 import { getSettings } from "@/lib/loyalty";
 import { referralLink } from "@/lib/referral";
 import { firstNameOf } from "@/lib/serialize";
+import { ERASED_NAME } from "@/lib/services/members";
 import { getPatient } from "@/lib/services/patients";
 import { listRewards, redemptionBlocker } from "@/lib/services/rewards";
 
@@ -33,7 +35,7 @@ export const metadata: Metadata = { title: "Patient" };
 const STATUS_TONE = { SCHEDULED: "info", COMPLETED: "good", CANCELLED: "neutral", NO_SHOW: "bad" } as const;
 
 export default async function PatientPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaffPage("/admin/patients");
+  const viewer = await requireStaffPage("/admin/patients");
   const { id } = await params;
   const patient = await getPatient(id).catch((error: unknown) => {
     if (error instanceof HttpError && error.status === 404) notFound();
@@ -161,6 +163,12 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               lastLoginAt={patient.lastLoginAt?.toISOString() ?? null}
             />
           </Card>
+
+          {viewer.role === "ADMIN" && patient.isActive && patient.fullName !== ERASED_NAME && (
+            <Card title="Delete at the member's request">
+              <EraseMember patientId={patient.id} memberCode={patient.memberCode} name={firstNameOf(patient.fullName)} />
+            </Card>
+          )}
 
           <Card title="Referrals">
             <Dl
