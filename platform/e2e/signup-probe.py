@@ -190,7 +190,7 @@ for path in ["/admin/qr", "/print/qr?kind=join", "/api/admin/qr?kind=join"]:
 # --- errors.branded
 st, raw, _ = call("GET", "/this-page-is-not-here")
 page = text(raw)
-check("errors.branded", "unknown URL: 404 with the brand and a way back", st == 404 and "logo.png" in page and re.search(r'href="/join', page) and "This page could not be found" not in page, f"{st} framework default" if "This page could not be found" in page else st)
+check("errors.branded", "unknown URL: 404 with the brand and a way back", st == 404 and re.search(r"/logo(-milk)?\.png", page) and re.search(r'href="/join', page) and "This page could not be found" not in page, f"{st} framework default" if "This page could not be found" in page else st)
 
 passed = sum(1 for _, ok in results if ok)
 print(f"\n{passed}/{len(results)} passed")

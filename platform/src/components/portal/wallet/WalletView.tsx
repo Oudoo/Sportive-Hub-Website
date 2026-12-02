@@ -6,7 +6,7 @@ import { useState } from "react";
 import { api, ApiError } from "@/components/api";
 import { CopyButton } from "@/components/CopyButton";
 import { buttonClass, cx } from "@/components/ui";
-import { BRANCH_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, clinicWhatsappLink, describeReward, formatShortDate } from "@/lib/format";
+import { BRANCH_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, describeReward, formatShortDate } from "@/lib/format";
 import type { Jsonified } from "@/lib/json";
 import type { WalletData } from "@/lib/services/wallet";
 import { CheckInDrawer, type CheckInPrefill } from "./CheckInDrawer";
@@ -40,7 +40,6 @@ function Section({ title, hint, children, action }: { title: string; hint?: stri
 }
 
 const primary = buttonClass("primary", "border-emerald bg-emerald text-mist hover:border-leaf hover:bg-leaf");
-const secondary = buttonClass("secondary", "border-mist/30 text-mist hover:border-mist");
 const ghost = buttonClass("ghost", "px-2 text-mist/80! hover:text-mist!");
 
 export function WalletView({ data, prefill }: { data: WalletJson; prefill: CheckInPrefill | null }) {
@@ -51,7 +50,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
   const [busy, setBusy] = useState<string | null>(null);
 
   const member = data.member;
-  const bookLink = clinicWhatsappLink(`Hi Sportive Hub, I'd like to book my next session. Member ${member.memberCode} (${member.fullName})`);
 
   const ticket: Ticket | null = (() => {
     if (!openTicket) return null;
@@ -124,7 +122,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
   const progressPercent = Math.round(tier.progress * 100);
 
   return (
-    <div className="-mx-4 rounded-none bg-ink px-4 py-6 text-mist md:mx-0 md:rounded-3xl md:px-6">
+    <div className="text-mist">
       {notice && (
         <div role="status" className={cx("mb-4 rounded-xl px-4 py-3 text-sm", notice.tone === "good" ? "bg-emerald/20 text-mist" : "bg-red-900/40 text-red-100")}>
           {notice.text}
@@ -144,7 +142,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
           </div>
 
           <div className="mt-5 flex items-center gap-5">
-            <div className="qr-box size-32 shrink-0 rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: data.qrSvg }} />
+            <div className="qr-box size-32 shrink-0 rounded-xl bg-[#ffffff] p-2" dangerouslySetInnerHTML={{ __html: data.qrSvg }} />
             <div className="min-w-0">
               <div className="text-5xl font-medium tabular-nums leading-none">{data.points.balance}</div>
               <div className="mt-1 text-sm text-mist/70">points</div>
@@ -166,14 +164,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setCheckInOpen(true)} className={primary}>
-              I&apos;m here · check in
-            </button>
-            <a href={bookLink} target="_blank" rel="noopener" className={secondary}>
-              Book on WhatsApp
-            </a>
-          </div>
           {data.pendingCheckIn && (
             <p className="mt-3 text-xs text-leaf">
               Checked in {data.pendingCheckIn.roomNumber ? `at room ${data.pendingCheckIn.roomNumber}` : ""} at {BRANCH_LABELS[data.pendingCheckIn.branch]}. The front desk knows you&apos;re here.
@@ -229,7 +219,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
             <ul className="grid gap-2">
               {data.vouchers.map((v) => (
                 <li key={v.id}>
-                  <button type="button" onClick={() => setOpenTicket({ kind: "voucher", code: v.code })} className="flex w-full items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3 text-left text-ink transition-colors hover:bg-white">
+                  <button type="button" onClick={() => setOpenTicket({ kind: "voucher", code: v.code })} className="flex w-full items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3 text-left text-ink transition-colors hover:bg-[#ffffff]">
                     <span>
                       <span className="block font-medium">{v.rewardName}</span>
                       <span className="block text-xs text-pine">

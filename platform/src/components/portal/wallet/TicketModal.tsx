@@ -84,7 +84,7 @@ export function TicketModal({ ticket, onClose }: { ticket: Ticket | null; onClos
 
           <div className="ticket-scallop bg-mist px-6 pb-8 pt-5">
             <div className={"flex items-center gap-4 " + (usable ? "" : "opacity-50")}>
-              <div className="qr-box size-24 shrink-0 rounded-lg bg-white p-1.5" dangerouslySetInnerHTML={{ __html: ticket.qrSvg }} />
+              <div className="qr-box size-24 shrink-0 rounded-lg bg-[#ffffff] p-1.5" dangerouslySetInnerHTML={{ __html: ticket.qrSvg }} />
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-[0.2em] text-pine">Code</div>
                 <div className="break-all font-mono text-2xl tracking-wider">{ticket.code}</div>

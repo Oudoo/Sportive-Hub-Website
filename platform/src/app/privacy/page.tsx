@@ -27,10 +27,11 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
   const arabic = lang === "ar";
   const whatsapp = `https://wa.me/${CLINIC_WHATSAPP}`;
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10" lang={lang} dir={arabic ? "rtl" : undefined}>
+    <div className="theme-ink flex-1">
+    <main className="mx-auto w-full max-w-3xl px-4 py-10" lang={lang} dir={arabic ? "rtl" : undefined}>
       <div className="mb-8 flex items-center justify-between gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-        <img src="/logo.png" alt="Sportive Hub, Movement Lab" className="h-12 w-auto" />
+        <img src="/logo-milk.png" alt="Sportive Hub, Movement Lab" className="h-12 w-auto" />
         <Link href={switchLangHref("/privacy", params, lang)} className="rounded-full border border-olive/40 px-3 py-0.5 text-sm text-olive hover:bg-pastel/50" lang={arabic ? "en" : "ar"}>
           {arabic ? "English" : "عربي"}
         </Link>
@@ -156,5 +157,6 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         </a>
       </p>
     </main>
+    </div>
   );
 }

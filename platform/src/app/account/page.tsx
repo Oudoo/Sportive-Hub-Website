@@ -22,6 +22,7 @@ export default async function AccountPage() {
   const [recoveryCodesLeft, passwordless] = await Promise.all([user.totpEnabledAt ? countUnusedRecoveryCodes(user.id) : 0, isPasswordless(user.id)]);
 
   return (
+    <div className="theme-ink flex-1">
     <div className="mx-auto w-full max-w-xl px-4 py-8 md:px-8">
       <p className="mb-2 text-sm">
         <Link href={homeFor(user)} className="text-olive underline underline-offset-4">
@@ -77,6 +78,7 @@ export default async function AccountPage() {
           <LogoutButton />
         </div>
       </Card>
+    </div>
     </div>
   );
 }

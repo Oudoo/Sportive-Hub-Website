@@ -4,9 +4,30 @@ import type { ReactNode } from "react";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import "./globals.css";
 
+const DESCRIPTION = "Sportive Hub · Movement Lab. Your membership wallet: points, stamp card and rewards.";
+
+/** The public address, so link previews (WhatsApp, iMessage) can fetch the brand card. */
+function siteUrl(): URL {
+  try {
+    return new URL(process.env.APP_URL ?? "https://admin.sportive-hub.com");
+  } catch {
+    return new URL("https://admin.sportive-hub.com");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: { default: "Sportive Hub", template: "%s · Sportive Hub" },
-  description: "Sportive Hub patient portal and admin dashboard.",
+  description: DESCRIPTION,
+  // Shared links show the brand card, whichever page the link points to.
+  openGraph: {
+    type: "website",
+    siteName: "Sportive Hub",
+    title: "Sportive Hub · Movement Lab",
+    description: DESCRIPTION,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Sportive Hub, Movement Lab" }],
+  },
+  twitter: { card: "summary_large_image", title: "Sportive Hub · Movement Lab", description: DESCRIPTION, images: ["/og.png"] },
   // Internal app: keep it out of search engines.
   robots: { index: false, follow: false },
   // Installable app: the manifest comes from src/app/manifest.ts; these cover iOS.

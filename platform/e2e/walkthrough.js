@@ -273,10 +273,10 @@ async function apiLogin(request, email, password) {
         }
         await noHScroll(mp);
       });
-      await act(mp, view, M, MOD.wallet, "wallet.check_in_button_opens_drawer", async () => {
-        await mp.getByRole("button", { name: /check in/i }).first().click();
-        await mp.getByRole("dialog", { name: "Check in" }).or(mp.locator("[aria-label='Check in']")).first().waitFor();
-        await mp.keyboard.press("Escape");
+      await act(mp, view, M, MOD.wallet, "wallet.no_checkin_or_whatsapp_buttons", async () => {
+        // Removed at the clinic's request: check-in happens by scanning the room QR.
+        expect((await mp.getByRole("button", { name: /I'm here/i }).count()) === 0, "check-in button still shown");
+        expect((await mp.getByRole("link", { name: /Book on WhatsApp/i }).count()) === 0, "WhatsApp button still shown");
       });
       await act(mp, view, M, MOD.checkin, "checkin.room_qr_confirm", async () => {
         await mp.goto(base + "/portal/wallet?checkin=SHEIKH_ZAYED&room=4&via=qr");
