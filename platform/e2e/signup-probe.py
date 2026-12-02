@@ -62,6 +62,11 @@ def text(raw):
     return re.sub(r"<!-- -->", "", raw.decode(errors="replace"))
 
 
+def visible(raw):
+    """What a person sees: the page without its scripts (Next.js ships hidden navigation data there)."""
+    return re.sub(r"<script\b.*?</script>", "", text(raw), flags=re.S)
+
+
 run = random.randint(100, 899)
 def number(i):
     return f"0109{run:03d}{i:04d}"  # 11 digits, Egyptian mobile shape
@@ -139,15 +144,15 @@ check("join.qr", "an existing member scanning the join QR lands on their wallet"
 
 # --- join.arabic: one language at a time
 st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED", headers={"Accept-Language": "en-GB,en;q=0.9"})
-page = text(raw)
+page = visible(raw)
 check("join.arabic", "an English phone gets the join page in English only", "Join Sportive Hub rewards" in page and "انضم لمكافآت" not in page and "رقم الموبايل" not in page, "Arabic mixed into the English page")
 st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED&lang=ar")
-page = text(raw)
+page = visible(raw)
 for label, pattern in [("title", r"انضم لمكافآت"), ("name label", r"اسمك"), ("mobile label", r"رقم الموبايل"), ("button", r"انضم وافتح محفظتك")]:
     check("join.arabic", f"the Arabic page shows the Arabic {label}", bool(re.search(pattern, page)), "missing")
 check("join.arabic", "the Arabic page shows no English copy", "Join Sportive Hub rewards" not in page and "Mobile number" not in page, "English mixed into the Arabic page")
 st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED", headers={"Accept-Language": "ar-EG,ar;q=0.9,en;q=0.8"})
-check("join.arabic", "a phone set to Arabic gets the Arabic page without tapping anything", "انضم لمكافآت" in text(raw) and "Join Sportive Hub rewards" not in text(raw), "not Arabic")
+check("join.arabic", "a phone set to Arabic gets the Arabic page without tapping anything", "انضم لمكافآت" in visible(raw) and "Join Sportive Hub rewards" not in visible(raw), "not Arabic")
 
 # --- checkin.signed_out: a room QR on a phone that is not signed in
 room = "/portal/wallet?checkin=SHEIKH_ZAYED&room=3&via=qr"
