@@ -148,7 +148,7 @@ export const config = {
   matcher: [
     {
       // Everything except static assets, which need neither auth nor a CSP nonce.
-      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|apple-touch-icon.png|logo.png|logo-milk.png).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|apple-touch-icon.png|logo.png|logo-milk.png|og.png).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -21,12 +21,9 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
             <img src="/logo.png" alt="Sportive Hub, Movement Lab" className="mx-auto mb-8 h-12 w-auto" />
             <div className="rounded-sm border border-charcoal/15 bg-white/60 p-6 md:p-8">
               <h1 className="text-2xl font-medium tracking-tight">Something went wrong on our side</h1>
-              <p className="ar mt-1 text-xl font-semibold" lang="ar" dir="rtl">
-                حصلت مشكلة عندنا
-              </p>
               <p className="mt-3 text-sm text-olive">Try again in a moment; if it keeps happening, the front desk can help.</p>
               <button type="button" onClick={() => retry()} className="mt-6 w-full rounded-sm bg-olive px-4 py-2.5 text-sm font-medium text-milk">
-                Try again · جرب تاني
+                Try again
               </button>
             </div>
             {digest && <p className="mt-4 font-mono text-xs text-olive">Reference: {digest}</p>}

@@ -99,15 +99,14 @@ async function login(page, email, password) {
   await login(page, patientEmail, patientPassword);
   check("patient login lands on /portal/wallet", page.url().endsWith("/portal/wallet"), page.url());
   await visit(page, "/portal/wallet", "Your stamp card");
-  // check in from the wallet by typing the room number
-  await page.click("button:has-text(\"I'm here\")");
+  check("wallet has no check-in or WhatsApp buttons", (await page.locator("button:has-text(\"I'm here\"), a:has-text('Book on WhatsApp')").count()) === 0);
+  // check in by scanning the room QR (opens the wallet with the room filled in)
+  await page.goto(base + "/portal/wallet?checkin=SHEIKH_ZAYED&room=2&via=qr");
   await page.waitForSelector("dialog[open]");
-  await page.click("dialog[open] button:has-text('Room number')");
-  await page.fill("dialog[open] input[inputmode=numeric]", "2");
-  await page.click("dialog[open] button:has-text('Check in')");
+  await page.click("dialog[open] button:has-text(\"Yes, I'm here\")");
   await page.waitForSelector("text=/checked in/i", { timeout: 15000 });
   await page.collectViolations();
-  check("member checks in from the wallet drawer", /checked in|front desk knows/i.test(await page.textContent("body")));
+  check("member checks in from the room QR", /checked in|front desk knows/i.test(await page.textContent("body")));
   await visit(page, "/portal", "Your points");
   await visit(page, "/portal/rewards", "Spend your points");
   await visit(page, "/portal/refer", "How it works");

@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "@/components/api";
 import { CopyButton } from "@/components/CopyButton";
-import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { buttonClass, cx } from "@/components/ui";
-import { BRANCH_LABELS, FOCUS_AREA_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, clinicWhatsappLink, describeReward, formatShortDate, type FocusArea } from "@/lib/format";
+import { BRANCH_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, describeReward, formatShortDate } from "@/lib/format";
 import type { Jsonified } from "@/lib/json";
 import type { WalletData } from "@/lib/services/wallet";
 import { CheckInDrawer, type CheckInPrefill } from "./CheckInDrawer";
-import { PushToggle } from "./PushToggle";
 import { StampCard } from "./StampCard";
 import { TicketModal, type Ticket } from "./TicketModal";
 
@@ -42,7 +40,6 @@ function Section({ title, hint, children, action }: { title: string; hint?: stri
 }
 
 const primary = buttonClass("primary", "border-emerald bg-emerald text-mist hover:border-leaf hover:bg-leaf");
-const secondary = buttonClass("secondary", "border-mist/30 text-mist hover:border-mist");
 const ghost = buttonClass("ghost", "px-2 text-mist/80! hover:text-mist!");
 
 export function WalletView({ data, prefill }: { data: WalletJson; prefill: CheckInPrefill | null }) {
@@ -53,8 +50,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
   const [busy, setBusy] = useState<string | null>(null);
 
   const member = data.member;
-  const firstName = member.fullName.trim().split(/\s+/)[0];
-  const bookLink = clinicWhatsappLink(`Hi Sportive Hub, I'd like to book my next session. Member ${member.memberCode} (${member.fullName})`);
 
   const ticket: Ticket | null = (() => {
     if (!openTicket) return null;
@@ -123,23 +118,11 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
     }
   }
 
-  async function googleWallet() {
-    setBusy("google");
-    try {
-      const { url } = await api<{ url: string }>("/api/me/wallet/google", { method: "POST" });
-      window.location.href = url;
-    } catch (err) {
-      setNotice({ tone: "bad", text: err instanceof ApiError ? err.message : "Google Wallet is not available right now." });
-    } finally {
-      setBusy(null);
-    }
-  }
-
   const tier = data.tier;
   const progressPercent = Math.round(tier.progress * 100);
 
   return (
-    <div className="-mx-4 rounded-none bg-ink px-4 py-6 text-mist md:mx-0 md:rounded-3xl md:px-6">
+    <div className="text-mist">
       {notice && (
         <div role="status" className={cx("mb-4 rounded-xl px-4 py-3 text-sm", notice.tone === "good" ? "bg-emerald/20 text-mist" : "bg-red-900/40 text-red-100")}>
           {notice.text}
@@ -159,7 +142,7 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
           </div>
 
           <div className="mt-5 flex items-center gap-5">
-            <div className="qr-box size-32 shrink-0 rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: data.qrSvg }} />
+            <div className="qr-box size-32 shrink-0 rounded-xl bg-[#ffffff] p-2" dangerouslySetInnerHTML={{ __html: data.qrSvg }} />
             <div className="min-w-0">
               <div className="text-5xl font-medium tabular-nums leading-none">{data.points.balance}</div>
               <div className="mt-1 text-sm text-mist/70">points</div>
@@ -181,14 +164,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setCheckInOpen(true)} className={primary}>
-              I&apos;m here · check in
-            </button>
-            <a href={bookLink} target="_blank" rel="noopener" className={secondary}>
-              Book on WhatsApp
-            </a>
-          </div>
           {data.pendingCheckIn && (
             <p className="mt-3 text-xs text-leaf">
               Checked in {data.pendingCheckIn.roomNumber ? `at room ${data.pendingCheckIn.roomNumber}` : ""} at {BRANCH_LABELS[data.pendingCheckIn.branch]}. The front desk knows you&apos;re here.
@@ -201,10 +176,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
             <StampCard count={data.stamps.count} size={data.stamps.size} rewardName={data.stamps.reward?.name ?? null} cardsCompleted={data.stamps.cardsCompleted} />
           </Section>
 
-          <Section title="Course packs" hint={data.packs.length ? "Each visit uses one session. We'll nudge you when a pack runs low." : "Prepaid packs you buy at the desk show up here with the sessions left."}>
-            {data.packs.length === 0 ? (
-              <p className="text-sm text-mist/60">No active pack. Ask the front desk about 6, 8, 12 or 24-session packs.</p>
-            ) : (
+          {data.packs.length > 0 && (
+            <Section title="Course packs" hint="Each visit uses one session. We'll nudge you when a pack runs low.">
               <ul className="grid gap-3">
                 {data.packs.map((pack) => (
                   <li key={pack.id} className="rounded-xl bg-mist/[0.06] p-4">
@@ -226,29 +199,27 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                   </li>
                 ))}
               </ul>
-            )}
-            {data.recentPacks.length > 0 && (
-              <ul className="mt-3 grid gap-1 text-xs text-mist/75">
-                {data.recentPacks.map((pack) => (
-                  <li key={pack.id}>
-                    {pack.name} · {pack.usedSessions}/{pack.totalSessions} used · {pack.status === "COMPLETED" ? "finished" : "expired"}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+              {data.recentPacks.length > 0 && (
+                <ul className="mt-3 grid gap-1 text-xs text-mist/75">
+                  {data.recentPacks.map((pack) => (
+                    <li key={pack.id}>
+                      {pack.name} · {pack.usedSessions}/{pack.totalSessions} used · {pack.status === "COMPLETED" ? "finished" : "expired"}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+          )}
         </div>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
-        <Section title="Your vouchers" hint={data.vouchers.length ? `Tap one to show it at the desk. Vouchers last ${data.voucherValidityDays} days.` : "Rewards you redeem appear here as tickets."}>
-          {data.vouchers.length === 0 ? (
-            <p className="text-sm text-mist/60">No vouchers waiting.</p>
-          ) : (
+        {data.vouchers.length > 0 && (
+          <Section title="Your vouchers" hint={`Tap one to show it at the desk. Vouchers last ${data.voucherValidityDays} days.`}>
             <ul className="grid gap-2">
               {data.vouchers.map((v) => (
                 <li key={v.id}>
-                  <button type="button" onClick={() => setOpenTicket({ kind: "voucher", code: v.code })} className="flex w-full items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3 text-left text-ink transition-colors hover:bg-white">
+                  <button type="button" onClick={() => setOpenTicket({ kind: "voucher", code: v.code })} className="flex w-full items-center justify-between gap-3 rounded-xl bg-mist px-4 py-3 text-left text-ink transition-colors hover:bg-[#ffffff]">
                     <span>
                       <span className="block font-medium">{v.rewardName}</span>
                       <span className="block text-xs text-pine">
@@ -261,8 +232,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                 </li>
               ))}
             </ul>
-          )}
-        </Section>
+          </Section>
+        )}
 
         <Section title="Spend your points" hint={`${data.points.balance} points to spend.`} action={<Link href="/portal/rewards" className={ghost}>All rewards</Link>}>
           {data.rewards.length === 0 ? (
@@ -343,34 +314,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
           </Section>
         )}
 
-        <Section title="Your home exercises" hint="A member perk: the physiotherapists' starter exercises for every area, with the 3D pain map.">
-          <div className="flex flex-wrap items-center gap-2">
-            <a href={`https://sportive-hub.com/where-it-hurts?m=${encodeURIComponent(member.memberCode)}${member.focusArea ? `#${member.focusArea}` : ""}`} target="_blank" rel="noopener" className={primary}>
-              {member.focusArea && member.focusArea in FOCUS_AREA_LABELS ? `${FOCUS_AREA_LABELS[member.focusArea as FocusArea]} exercises` : "Open the pain map"}
-            </a>
-            {member.focusArea && (
-              <a href={`https://sportive-hub.com/where-it-hurts?m=${encodeURIComponent(member.memberCode)}`} target="_blank" rel="noopener" className={ghost}>
-                Other areas
-              </a>
-            )}
-          </div>
-        </Section>
-
-        <Section title="Your wallet, everywhere">
-          <div className="flex flex-wrap gap-2">
-            {data.googleWallet.configured && (
-              <button type="button" onClick={googleWallet} disabled={busy === "google"} className={secondary}>
-                {data.googleWallet.saved ? "Open in Google Wallet" : "Add to Google Wallet"}
-              </button>
-            )}
-            <PushToggle configured={data.push.configured} publicKey={data.push.publicKey} />
-            <InstallAppButton className="border-mist/30 text-mist hover:border-mist" />
-            <Link href="/account" className={ghost}>
-              {member.hasPassword ? "Account" : "Add an email & password"}
-            </Link>
-          </div>
-          <p className="mt-3 text-xs text-mist/75">Hi {firstName}, this page is your membership card. Add it to your home screen so it opens like an app. Lost the link? The front desk sends a new one on WhatsApp.</p>
-        </Section>
       </div>
 
       <TicketModal ticket={ticket} onClose={() => setOpenTicket(null)} />

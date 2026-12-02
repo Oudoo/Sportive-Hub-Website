@@ -14,7 +14,10 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   return (
     <div className="flex min-h-screen flex-col">
       <PortalNav userName={user.fullName} pendingVouchers={pendingVouchers} teamLink={teamLink} />
-      <main className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:py-8">{children}</main>
+      {/* The wallet's look for the whole member area: the dark ground starts right under the bar. */}
+      <div className="theme-ink flex-1">
+        <main className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:py-8">{children}</main>
+      </div>
     </div>
   );
 }

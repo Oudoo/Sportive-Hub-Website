@@ -143,7 +143,7 @@ export function CheckInDrawer({ open, onClose, defaultBranch, prefill, onDone }:
               ?
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" disabled={busy} onClick={() => submit({ branch: prefill.branch, room: prefill.room, method: prefill.via === "qr" ? "QR_SELF" : "NFC_TAG" })} className={buttonClass("primary", "border-emerald bg-emerald hover:bg-leaf hover:border-leaf")}>
+              <button type="button" disabled={busy} onClick={() => submit({ branch: prefill.branch, room: prefill.room, method: prefill.via === "qr" ? "QR_SELF" : "NFC_TAG" })} className={buttonClass("primary", "border-emerald bg-emerald text-mist hover:bg-leaf hover:border-leaf")}>
                 {busy ? "Checking in…" : "Yes, I'm here"}
               </button>
               <button type="button" onClick={() => setMode("code")} className={buttonClass("ghost", "text-mist/80! hover:text-mist!")}>
@@ -202,7 +202,7 @@ export function CheckInDrawer({ open, onClose, defaultBranch, prefill, onDone }:
                   Room number (on the door)
                   <input value={room} onChange={(event) => setRoom(event.target.value)} inputMode="numeric" pattern="[0-9]*" placeholder="e.g. 3" className="rounded-md border border-mist/20 bg-ink px-3 py-2 text-base normal-case tracking-normal text-mist" />
                 </label>
-                <button type="submit" disabled={busy} className={buttonClass("primary", "border-emerald bg-emerald hover:bg-leaf hover:border-leaf")}>
+                <button type="submit" disabled={busy} className={buttonClass("primary", "border-emerald bg-emerald text-mist hover:bg-leaf hover:border-leaf")}>
                   {busy ? "Checking in…" : "Check in"}
                 </button>
               </form>

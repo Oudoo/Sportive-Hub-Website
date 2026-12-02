@@ -209,3 +209,25 @@ body {
   direction: rtl;
   unicode-bidi: isolate;
 }
+
+/*
+ * The wallet's look on every member-facing page (member area, account, join, sign-in,
+ * privacy, error pages): the ink ground with milk text and raised ink cards. The light
+ * components re-map through their colour tokens, so they need no second set of styles.
+ * QR codes keep a literal white background (bg-[#ffffff]) so they always scan.
+ */
+.theme-ink {
+  --color-milk: #26251f;
+  --color-charcoal: #f0ece3;
+  --color-olive: #cdc7aa;
+  --color-white: #33322b;
+  --color-pastel: #46442f;
+  --color-sand: #d6c3ad;
+  --color-red-50: #3b2320;
+  --color-red-100: #4a2a26;
+  --color-red-800: #f2b8b0;
+  --color-red-900: #f7cdc7;
+  background-color: #26251f;
+  color: #f0ece3;
+  color-scheme: dark;
+}

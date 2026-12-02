@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Sportive Hub",
     short_name: "Sportive Hub",
-    description: "Sportive Hub patient portal and admin dashboard.",
+    description: "Your Sportive Hub membership: points, stamp card and rewards.",
     start_url: "/",
     scope: "/",
     display: "standalone",

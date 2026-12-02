@@ -60,7 +60,8 @@ def check(name, ok, info=""):
 st, health, _ = call("GET", "/api/health")
 check("/api/health: app and database up", st == 200 and isinstance(health, dict) and health.get("database") == "up", f"{st} {health}")
 st, page, _ = call("GET", "/privacy")
-check("/privacy notice is public, in English and Arabic", st == 200 and "Your privacy" in str(page) and "خصوصيتك" in str(page), st)
+st2, page_ar, _ = call("GET", "/privacy?lang=ar")
+check("/privacy notice is public, one language at a time (English and ?lang=ar)", st == 200 and "Your privacy" in str(page) and "خصوصيتك" not in str(page) and st2 == 200 and "خصوصيتك" in str(page_ar), f"{st} {st2}")
 st, _, hdr = call("GET", "/checkin?branch=SHEIKH_ZAYED&room=3&via=qr")
 check("/checkin forwards a room QR to the wallet check-in", st == 307 and hdr.get("Location") == "/portal/wallet?checkin=SHEIKH_ZAYED&room=3&via=qr", f"{st} {hdr.get('Location')}")
 if BASE == "https://admin.sportive-hub.com":
