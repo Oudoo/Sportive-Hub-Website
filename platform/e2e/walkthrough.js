@@ -191,6 +191,11 @@ async function apiLogin(request, email, password) {
         await p2.getByRole("link", { name: "عربي" }).click();
         await p2.getByText(/جاي لجلستك/).waitFor();
         expect((await p2.getByText(/Checking in for your session/).count()) === 0, "English shown with Arabic");
+        expect((await p2.getByText("Password", { exact: true }).count()) === 0, "English sign-in form on the Arabic page");
+        await p2.fill("#email", "nobody@example.test");
+        await p2.fill("#password", "wrong-password-123");
+        await p2.getByRole("button", { name: "تسجيل الدخول" }).click();
+        await p2.getByText("الإيميل أو الباسورد غلط.").waitFor();
       });
       await act(p2, view, R, MOD.checkin, "checkin.short_link_forwards", async () => {
         await p2.goto(base + "/checkin?branch=SHEIKH_ZAYED&room=5&via=qr");

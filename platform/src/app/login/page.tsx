@@ -36,8 +36,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const guidance = !linkExpired && (checkInBranch || memberPortal);
   return (
     <AuthShell
-      title="Sign in"
-      lede="Staff and members use the same door."
+      dir={guidance && ar ? "rtl" : undefined}
+      title={guidance && ar ? <span className="ar font-semibold">تسجيل الدخول</span> : "Sign in"}
+      lede={guidance && ar ? <span className="ar">الأعضاء والفريق بيدخلوا من نفس المكان.</span> : "Staff and members use the same door."}
       corner={
         guidance ? (
           <Link href={switchLangHref("/login", params, lang)} className="rounded-full border border-olive/40 px-3 py-0.5 text-olive hover:bg-pastel/50" lang={ar ? "en" : "ar"}>
@@ -46,6 +47,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : undefined
       }
       footer={
+        guidance && ar ? (
+          <span className="ar" dir="rtl">
+            جديد؟{" "}
+            <Link href={joinLink} className="underline underline-offset-4">
+              انضم برقم موبايلك
+            </Link>
+            .
+          </span>
+        ) : (
         <>
           New here?{" "}
           <Link href={joinLink} className="underline underline-offset-4">
@@ -57,6 +67,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Link>
           .
         </>
+        )
       }
     >
       {linkExpired && <Alert tone="warn">That wallet link no longer works (it expired, or a newer one was sent). Ask the front desk for a fresh link on WhatsApp, or sign in below if you set a password.</Alert>}
@@ -84,7 +95,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </>
             )}
           </Link>
-          <p className="text-xs uppercase tracking-[0.12em] text-olive">Have a password? Sign in</p>
+          <p className={ar ? "ar text-sm text-olive" : "text-xs uppercase tracking-[0.12em] text-olive"}>{ar ? "عندك باسورد؟ سجل دخول" : "Have a password? Sign in"}</p>
         </div>
       )}
       {!linkExpired && !checkInBranch && memberPortal && (
@@ -99,7 +110,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </Alert>
       )}
       <div className={linkExpired || checkInBranch || memberPortal ? "mt-4" : undefined}>
-        <LoginForm next={next} />
+        <LoginForm next={next} lang={guidance ? lang : "en"} />
       </div>
     </AuthShell>
   );
