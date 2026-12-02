@@ -20,7 +20,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(NoRedirect)
 
 
-def call(method, path, body=None, cookie=None, ip=None):
+def call(method, path, body=None, cookie=None, ip=None, headers=None):
     req = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body is not None else None, method=method)
     if body is not None:
         req.add_header("Content-Type", "application/json")
@@ -28,6 +28,8 @@ def call(method, path, body=None, cookie=None, ip=None):
     if cookie:
         req.add_header("Cookie", f"sh_session={cookie}")
     req.add_header("X-Forwarded-For", ip or f"198.51.100.{random.randint(1, 254)}")
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
     try:
         with opener.open(req, timeout=60) as res:
             raw = res.read()
@@ -80,8 +82,8 @@ check("authz.roles", "admin signs in", st == 200 and admin, st)
 # --- join.qr: the reception QR lands on the form with the branch preselected, and joining works
 st, raw, h = call("GET", "/join?source=qr&branch=ALMAZA_BAY")
 page = text(raw)
-sel = re.search(r'<select[^>]*id="preferredBranch".*?</select>', page, re.S)
-check("join.qr", "QR join page renders with the branch preselected", st == 200 and sel and re.search(r'value="ALMAZA_BAY"[^>]*selected|selected[^>]*value="ALMAZA_BAY"', sel.group(0)), st)
+check("join.qr", "QR join page carries the branch from the QR (no branch question)", st == 200 and re.search(r'<input[^>]*name="preferredBranch"[^>]*value="ALMAZA_BAY"|<input[^>]*value="ALMAZA_BAY"[^>]*name="preferredBranch"', page) and 'id="preferredBranch"' not in page, st)
+check("join.qr", "the join form asks only name and mobile (no body-area or branch sections)", "What are you working on" not in page and "aria-pressed" not in page and "<select" not in page, "extra sections present")
 st, raw, h = call("POST", "/api/loyalty/join", {"fullName": "PEA Probe QR", "phone": number(1), "preferredBranch": "ALMAZA_BAY", "source": "qr"})
 body = js(raw) or {}
 member = cookie_of(h)
@@ -135,11 +137,17 @@ check("join.staff_preview", "signed-in staff see the join form (preview), not a 
 st, raw, h = call("GET", "/join?source=qr", cookie=member)
 check("join.qr", "an existing member scanning the join QR lands on their wallet", st in (302, 303, 307, 308) and "/portal" in (h.get("Location") or ""), f"{st} {h.get('Location')}")
 
-# --- join.arabic
-st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED")
+# --- join.arabic: one language at a time
+st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED", headers={"Accept-Language": "en-GB,en;q=0.9"})
 page = text(raw)
-for label, pattern in [("title", r"انضم"), ("name label", r"اسمك|الاسم"), ("mobile label", r"موبايل"), ("button", r"محفظت")]:
-    check("join.arabic", f"join page shows the Arabic {label}", bool(re.search(pattern, page)), "missing")
+check("join.arabic", "an English phone gets the join page in English only", "Join Sportive Hub rewards" in page and "انضم لمكافآت" not in page and "رقم الموبايل" not in page, "Arabic mixed into the English page")
+st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED&lang=ar")
+page = text(raw)
+for label, pattern in [("title", r"انضم لمكافآت"), ("name label", r"اسمك"), ("mobile label", r"رقم الموبايل"), ("button", r"انضم وافتح محفظتك")]:
+    check("join.arabic", f"the Arabic page shows the Arabic {label}", bool(re.search(pattern, page)), "missing")
+check("join.arabic", "the Arabic page shows no English copy", "Join Sportive Hub rewards" not in page and "Mobile number" not in page, "English mixed into the Arabic page")
+st, raw, _ = call("GET", "/join?source=qr&branch=SHEIKH_ZAYED", headers={"Accept-Language": "ar-EG,ar;q=0.9,en;q=0.8"})
+check("join.arabic", "a phone set to Arabic gets the Arabic page without tapping anything", "انضم لمكافآت" in text(raw) and "Join Sportive Hub rewards" not in text(raw), "not Arabic")
 
 # --- checkin.signed_out: a room QR on a phone that is not signed in
 room = "/portal/wallet?checkin=SHEIKH_ZAYED&room=3&via=qr"

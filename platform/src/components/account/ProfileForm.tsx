@@ -69,7 +69,7 @@ export function ProfileForm({ profile, canEditEmail }: { profile: Profile; canEd
       <Checkbox
         name="doNotMessage"
         defaultChecked={profile.doNotMessage}
-        label="Don't send me WhatsApp messages or announcements · ما تبعتوليش رسايل واتساب أو إعلانات"
+        label="Don't send me WhatsApp messages or announcements"
         hint="You still get your wallet link if you ask the desk for it, and you can turn notifications off in your wallet."
       />
       <Button type="submit" disabled={pending} className="justify-self-start">

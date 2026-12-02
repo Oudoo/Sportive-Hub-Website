@@ -87,41 +87,46 @@ async function apiLogin(request, email, password) {
       const page = await ctx.newPage();
       page.on("pageerror", (e) => errors.push(`${view} visitor: ${e.message}`));
       const R = ROLES.visitor;
-      await act(page, view, R, MOD.join, "join.view_bilingual_branch", async () => {
+      await act(page, view, R, MOD.join, "join.view_one_language_branch", async () => {
         await page.goto(base + "/join?source=qr&branch=SHEIKH_ZAYED");
-        await page.getByText("انضم لمكافآت سبورتيف هب").first().waitFor();
-        expect((await page.locator("#preferredBranch").inputValue()) === "SHEIKH_ZAYED", "branch not preselected");
-        await page.getByText("رقم الموبايل").first().waitFor();
+        await page.getByRole("heading", { name: "Join Sportive Hub rewards" }).waitFor();
+        expect((await page.getByText("انضم لمكافآت سبورتيف هب").count()) === 0, "Arabic shown with English");
+        expect((await page.locator("input[name=preferredBranch]").inputValue()) === "SHEIKH_ZAYED", "branch from the QR not carried");
         await noHScroll(page);
       });
       await act(page, view, R, MOD.join, "join.arabic_first_toggle", async () => {
         await page.getByRole("link", { name: "عربي" }).click();
         await page.waitForURL(/lang=ar/);
         expect((await page.locator("form").getAttribute("dir")) === "rtl", "form is not right to left");
-        expect((await page.locator("#preferredBranch").inputValue()) === "SHEIKH_ZAYED", "branch lost when switching language");
-        await page.getByText("الركبة").first().waitFor();
+        expect((await page.locator("input[name=preferredBranch]").inputValue()) === "SHEIKH_ZAYED", "branch lost when switching language");
+        await page.getByText("رقم الموبايل").first().waitFor();
+        expect((await page.getByText("Mobile number").count()) === 0, "English shown with Arabic");
         await noHScroll(page);
         await page.getByRole("link", { name: "English" }).click();
-        await page.waitForURL((u) => !u.search.includes("lang=ar"));
-        expect((await page.locator("#preferredBranch").inputValue()) === "SHEIKH_ZAYED", "branch lost switching back");
+        await page.waitForURL(/lang=en/);
+        await page.getByText("Mobile number").first().waitFor();
+        expect((await page.locator("input[name=preferredBranch]").inputValue()) === "SHEIKH_ZAYED", "branch lost switching back");
       });
       await act(page, view, R, MOD.join, "join.privacy_notice", async () => {
         const href = await page.getByRole("link", { name: "privacy notice" }).getAttribute("href");
-        expect(href === "/privacy", `privacy link ${href}`);
+        expect(href === "/privacy?lang=en", `privacy link ${href}`);
         const p = await page.context().newPage();
         await p.goto(base + href);
         await p.getByRole("heading", { name: "Your privacy" }).waitFor();
-        await p.getByRole("heading", { name: "خصوصيتك" }).waitFor();
+        expect((await p.getByRole("heading", { name: "خصوصيتك" }).count()) === 0, "Arabic shown with English");
         await p.getByText(/Law No\. 151 of 2020/).waitFor();
+        await noHScroll(p);
+        await p.getByRole("link", { name: "عربي" }).click();
+        await p.getByRole("heading", { name: "خصوصيتك" }).waitFor();
         await noHScroll(p);
         await p.close();
       });
-      await act(page, view, R, MOD.join, "join.focus_chip_toggle", async () => {
-        const chip = page.locator("button[aria-pressed]").first();
-        await chip.click();
-        expect((await chip.getAttribute("aria-pressed")) === "true", "chip not pressed");
-        await chip.click();
-        expect((await chip.getAttribute("aria-pressed")) === "false", "chip not released");
+      await act(page, view, R, MOD.join, "join.only_name_and_mobile", async () => {
+        expect((await page.locator("button[aria-pressed]").count()) === 0, "body-area chips still shown");
+        expect((await page.locator("form select").count()) === 0, "branch dropdown still shown");
+        expect((await page.getByText(/What are you working on/i).count()) === 0, "body-area question still shown");
+        await page.locator("#fullName").waitFor();
+        await page.locator("#phone").waitFor();
       });
       await act(page, view, R, MOD.join, "join.more_fields", async () => {
         await page.getByRole("button", { name: /referral code or want to add an email/i }).click();
@@ -139,7 +144,7 @@ async function apiLogin(request, email, password) {
         await page.fill("#phone", "12345678");
         await page.getByRole("button", { name: /Join & open my wallet/ }).click();
         await page.getByText(/Enter a valid mobile number/).first().waitFor();
-        await page.getByText(/اكتب رقم موبايل صحيح/).first().waitFor();
+        expect((await page.getByText(/اكتب رقم موبايل صحيح/).count()) === 0, "Arabic error shown on the English page");
       });
       await act(page, view, R, MOD.join, "join.submit_arabic_digits_opens_wallet", async () => {
         await page.fill("#fullName", memberName);
@@ -181,8 +186,11 @@ async function apiLogin(request, email, password) {
         await p2.goto(base + "/portal/wallet?checkin=SHEIKH_ZAYED&room=3&via=qr");
         await p2.waitForURL(/\/login/);
         await p2.getByText(/Checking in for your session/).waitFor();
-        await p2.getByText(/جاي لجلستك/).waitFor();
+        expect((await p2.getByText(/جاي لجلستك/).count()) === 0, "Arabic shown with English");
         await noHScroll(p2);
+        await p2.getByRole("link", { name: "عربي" }).click();
+        await p2.getByText(/جاي لجلستك/).waitFor();
+        expect((await p2.getByText(/Checking in for your session/).count()) === 0, "English shown with Arabic");
       });
       await act(p2, view, R, MOD.checkin, "checkin.short_link_forwards", async () => {
         await p2.goto(base + "/checkin?branch=SHEIKH_ZAYED&room=5&via=qr");
@@ -195,7 +203,7 @@ async function apiLogin(request, email, password) {
         await p2.getByRole("link", { name: /Not a member yet/ }).click();
         await p2.waitForURL(/\/join/);
         await p2.getByText(/your check-in opens right after/).waitFor();
-        expect((await p2.locator("#preferredBranch").inputValue()) === "SHEIKH_ZAYED", "branch lost");
+        expect((await p2.locator("input[name=preferredBranch]").inputValue()) === "SHEIKH_ZAYED", "branch lost");
         await p2.fill("#fullName", `PEA Walk-in ${view}`);
         await p2.fill("#phone", phone());
         await p2.getByRole("button", { name: /Join & open my wallet/ }).click();
@@ -225,8 +233,14 @@ async function apiLogin(request, email, password) {
         const r = await p3.goto(base + "/an-old-link");
         expect(r.status() === 404, `status ${r.status()}`);
         await p3.getByText("This page isn't here").waitFor();
-        await p3.getByText("الصفحة دي مش موجودة").waitFor();
+        expect((await p3.getByText("الصفحة دي مش موجودة").count()) === 0, "Arabic shown with English");
         await noHScroll(p3);
+        const arPhone = await browser.newContext({ ...opts, locale: "ar-EG" });
+        const pa = await arPhone.newPage();
+        await pa.goto(base + "/an-old-link");
+        await pa.getByText("الصفحة دي مش موجودة").waitFor();
+        expect((await pa.getByText("This page isn't here").count()) === 0, "English shown on an Arabic phone");
+        await arPhone.close();
         await p3.getByRole("link", { name: /Join Sportive Hub rewards/ }).click();
         await p3.waitForURL(/\/join/);
       });

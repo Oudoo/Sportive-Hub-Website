@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Alert } from "@/components/ui";
+import { pageLang, switchLangHref } from "@/lib/lang";
 import { isBranch } from "@/lib/qr";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -28,14 +29,26 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : memberPortal
       ? `/join?next=${encodeURIComponent(next ?? "")}`
       : "/join";
+  // The guidance for members is in one language: the switch link, else the phone's language.
+  const lang = await pageLang(params.lang);
+  const ar = lang === "ar";
+  const joinLink = `${joinHref}${joinHref.includes("?") ? "&" : "?"}lang=${lang}`;
+  const guidance = !linkExpired && (checkInBranch || memberPortal);
   return (
     <AuthShell
       title="Sign in"
       lede="Staff and members use the same door."
+      corner={
+        guidance ? (
+          <Link href={switchLangHref("/login", params, lang)} className="rounded-full border border-olive/40 px-3 py-0.5 text-olive hover:bg-pastel/50" lang={ar ? "en" : "ar"}>
+            {ar ? "English" : "عربي"}
+          </Link>
+        ) : undefined
+      }
       footer={
         <>
           New here?{" "}
-          <Link href={joinHref} className="underline underline-offset-4">
+          <Link href={joinLink} className="underline underline-offset-4">
             Join with your mobile number
           </Link>{" "}
           or{" "}
@@ -50,26 +63,39 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {!linkExpired && checkInBranch && (
         <div className="grid gap-3">
           <Alert tone="info">
-            <strong className="font-medium">Checking in for your session?</strong> This phone is not signed in to your membership yet. Open the wallet link the front desk sent you on WhatsApp and scan again, or just tell the front desk you have arrived.
-            <span className="ar mt-1 block" lang="ar" dir="rtl">
-              جاي لجلستك؟ الموبايل ده مش مسجل دخول لعضويتك. افتح لينك المحفظة اللي وصلك على واتساب وامسح الكود تاني، أو قول للاستقبال إنك وصلت.
-            </span>
+            {ar ? (
+              <span className="ar block" lang="ar" dir="rtl">
+                <strong className="font-semibold">جاي لجلستك؟</strong> الموبايل ده مش مسجل دخول لعضويتك. افتح لينك المحفظة اللي وصلك على واتساب وامسح الكود تاني، أو قول للاستقبال إنك وصلت.
+              </span>
+            ) : (
+              <>
+                <strong className="font-medium">Checking in for your session?</strong> This phone is not signed in to your membership yet. Open the wallet link the front desk sent you on WhatsApp and scan again, or just tell the front desk you have arrived.
+              </>
+            )}
           </Alert>
-          <Link href={joinHref} className="rounded-sm border border-olive/40 bg-pastel/40 px-3 py-2 text-sm text-charcoal hover:bg-pastel/70">
-            <strong className="font-medium">Not a member yet?</strong> Join in 20 seconds and check in right after.
-            <span className="ar mt-0.5 block" lang="ar" dir="rtl">
-              لسه مش عضو؟ انضم في ٢٠ ثانية وسجل وصولك على طول.
-            </span>
+          <Link href={joinLink} className="rounded-sm border border-olive/40 bg-pastel/40 px-3 py-2 text-sm text-charcoal hover:bg-pastel/70">
+            {ar ? (
+              <span className="ar block" lang="ar" dir="rtl">
+                <strong className="font-semibold">لسه مش عضو؟</strong> انضم في ٢٠ ثانية وسجل وصولك على طول.
+              </span>
+            ) : (
+              <>
+                <strong className="font-medium">Not a member yet?</strong> Join in 20 seconds and check in right after.
+              </>
+            )}
           </Link>
           <p className="text-xs uppercase tracking-[0.12em] text-olive">Have a password? Sign in</p>
         </div>
       )}
       {!linkExpired && !checkInBranch && memberPortal && (
         <Alert tone="info">
-          Members without a password: open the wallet link the front desk sent you on WhatsApp, or ask them for a fresh one.
-          <span className="ar mt-1 block" lang="ar" dir="rtl">
-            لو مش عامل باسورد: افتح لينك المحفظة اللي وصلك على واتساب، أو اطلب لينك جديد من الاستقبال.
-          </span>
+          {ar ? (
+            <span className="ar block" lang="ar" dir="rtl">
+              لو مش عامل باسورد: افتح لينك المحفظة اللي وصلك على واتساب، أو اطلب لينك جديد من الاستقبال.
+            </span>
+          ) : (
+            "Members without a password: open the wallet link the front desk sent you on WhatsApp, or ask them for a fresh one."
+          )}
         </Alert>
       )}
       <div className={linkExpired || checkInBranch || memberPortal ? "mt-4" : undefined}>
