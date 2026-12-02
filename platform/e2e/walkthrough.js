@@ -268,6 +268,9 @@ async function apiLogin(request, email, password) {
         await mp.goto(base + "/portal/wallet");
         await mp.locator(`text=${memberName} >> visible=true`).first().waitFor();
         await mp.getByRole("link", { name: "All rewards" }).waitFor();
+        for (const gone of ["Your home exercises", "Your wallet, everywhere", "Course packs", "Your vouchers", "No vouchers waiting", "No active pack"]) {
+          expect((await mp.getByText(gone).count()) === 0, `"${gone}" still on the wallet`);
+        }
         await noHScroll(mp);
       });
       await act(mp, view, M, MOD.wallet, "wallet.check_in_button_opens_drawer", async () => {

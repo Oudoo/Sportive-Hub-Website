@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "@/components/api";
 import { CopyButton } from "@/components/CopyButton";
-import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { buttonClass, cx } from "@/components/ui";
-import { BRANCH_LABELS, FOCUS_AREA_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, clinicWhatsappLink, describeReward, formatShortDate, type FocusArea } from "@/lib/format";
+import { BRANCH_LABELS, SESSION_TYPE_LABELS, TIER_LABELS, clinicWhatsappLink, describeReward, formatShortDate } from "@/lib/format";
 import type { Jsonified } from "@/lib/json";
 import type { WalletData } from "@/lib/services/wallet";
 import { CheckInDrawer, type CheckInPrefill } from "./CheckInDrawer";
-import { PushToggle } from "./PushToggle";
 import { StampCard } from "./StampCard";
 import { TicketModal, type Ticket } from "./TicketModal";
 
@@ -53,7 +51,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
   const [busy, setBusy] = useState<string | null>(null);
 
   const member = data.member;
-  const firstName = member.fullName.trim().split(/\s+/)[0];
   const bookLink = clinicWhatsappLink(`Hi Sportive Hub, I'd like to book my next session. Member ${member.memberCode} (${member.fullName})`);
 
   const ticket: Ticket | null = (() => {
@@ -118,18 +115,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
       router.refresh();
     } catch (err) {
       setNotice({ tone: "bad", text: err instanceof ApiError ? err.message : "Could not get the coupon. Try again." });
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function googleWallet() {
-    setBusy("google");
-    try {
-      const { url } = await api<{ url: string }>("/api/me/wallet/google", { method: "POST" });
-      window.location.href = url;
-    } catch (err) {
-      setNotice({ tone: "bad", text: err instanceof ApiError ? err.message : "Google Wallet is not available right now." });
     } finally {
       setBusy(null);
     }
@@ -201,10 +186,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
             <StampCard count={data.stamps.count} size={data.stamps.size} rewardName={data.stamps.reward?.name ?? null} cardsCompleted={data.stamps.cardsCompleted} />
           </Section>
 
-          <Section title="Course packs" hint={data.packs.length ? "Each visit uses one session. We'll nudge you when a pack runs low." : "Prepaid packs you buy at the desk show up here with the sessions left."}>
-            {data.packs.length === 0 ? (
-              <p className="text-sm text-mist/60">No active pack. Ask the front desk about 6, 8, 12 or 24-session packs.</p>
-            ) : (
+          {data.packs.length > 0 && (
+            <Section title="Course packs" hint="Each visit uses one session. We'll nudge you when a pack runs low.">
               <ul className="grid gap-3">
                 {data.packs.map((pack) => (
                   <li key={pack.id} className="rounded-xl bg-mist/[0.06] p-4">
@@ -226,25 +209,23 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                   </li>
                 ))}
               </ul>
-            )}
-            {data.recentPacks.length > 0 && (
-              <ul className="mt-3 grid gap-1 text-xs text-mist/75">
-                {data.recentPacks.map((pack) => (
-                  <li key={pack.id}>
-                    {pack.name} · {pack.usedSessions}/{pack.totalSessions} used · {pack.status === "COMPLETED" ? "finished" : "expired"}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+              {data.recentPacks.length > 0 && (
+                <ul className="mt-3 grid gap-1 text-xs text-mist/75">
+                  {data.recentPacks.map((pack) => (
+                    <li key={pack.id}>
+                      {pack.name} · {pack.usedSessions}/{pack.totalSessions} used · {pack.status === "COMPLETED" ? "finished" : "expired"}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+          )}
         </div>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
-        <Section title="Your vouchers" hint={data.vouchers.length ? `Tap one to show it at the desk. Vouchers last ${data.voucherValidityDays} days.` : "Rewards you redeem appear here as tickets."}>
-          {data.vouchers.length === 0 ? (
-            <p className="text-sm text-mist/60">No vouchers waiting.</p>
-          ) : (
+        {data.vouchers.length > 0 && (
+          <Section title="Your vouchers" hint={`Tap one to show it at the desk. Vouchers last ${data.voucherValidityDays} days.`}>
             <ul className="grid gap-2">
               {data.vouchers.map((v) => (
                 <li key={v.id}>
@@ -261,8 +242,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
                 </li>
               ))}
             </ul>
-          )}
-        </Section>
+          </Section>
+        )}
 
         <Section title="Spend your points" hint={`${data.points.balance} points to spend.`} action={<Link href="/portal/rewards" className={ghost}>All rewards</Link>}>
           {data.rewards.length === 0 ? (
@@ -343,34 +324,6 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
           </Section>
         )}
 
-        <Section title="Your home exercises" hint="A member perk: the physiotherapists' starter exercises for every area, with the 3D pain map.">
-          <div className="flex flex-wrap items-center gap-2">
-            <a href={`https://sportive-hub.com/where-it-hurts?m=${encodeURIComponent(member.memberCode)}${member.focusArea ? `#${member.focusArea}` : ""}`} target="_blank" rel="noopener" className={primary}>
-              {member.focusArea && member.focusArea in FOCUS_AREA_LABELS ? `${FOCUS_AREA_LABELS[member.focusArea as FocusArea]} exercises` : "Open the pain map"}
-            </a>
-            {member.focusArea && (
-              <a href={`https://sportive-hub.com/where-it-hurts?m=${encodeURIComponent(member.memberCode)}`} target="_blank" rel="noopener" className={ghost}>
-                Other areas
-              </a>
-            )}
-          </div>
-        </Section>
-
-        <Section title="Your wallet, everywhere">
-          <div className="flex flex-wrap gap-2">
-            {data.googleWallet.configured && (
-              <button type="button" onClick={googleWallet} disabled={busy === "google"} className={secondary}>
-                {data.googleWallet.saved ? "Open in Google Wallet" : "Add to Google Wallet"}
-              </button>
-            )}
-            <PushToggle configured={data.push.configured} publicKey={data.push.publicKey} />
-            <InstallAppButton className="border-mist/30 text-mist hover:border-mist" />
-            <Link href="/account" className={ghost}>
-              {member.hasPassword ? "Account" : "Add an email & password"}
-            </Link>
-          </div>
-          <p className="mt-3 text-xs text-mist/75">Hi {firstName}, this page is your membership card. Add it to your home screen so it opens like an app. Lost the link? The front desk sends a new one on WhatsApp.</p>
-        </Section>
       </div>
 
       <TicketModal ticket={ticket} onClose={() => setOpenTicket(null)} />

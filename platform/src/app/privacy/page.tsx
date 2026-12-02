@@ -108,7 +108,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         arBody={
           <>
             <p>تقدر تشوف بياناتك في محفظتك، أو تطلب نسخة منها من الاستقبال. تقدر تصحّحها من صفحة حسابك أو من الاستقبال.</p>
-            <p>توقّف الرسايل في أي وقت: علّم على &quot;ما تبعتوليش رسايل واتساب أو إعلانات&quot; في صفحة حسابك، أو قول للاستقبال. وتقدر تقفل الإشعارات من محفظتك.</p>
+            <p>توقّف الرسايل في أي وقت: علّم على &quot;ما تبعتوليش رسايل واتساب أو إعلانات&quot; في صفحة حسابك، أو قول للاستقبال. وتقدر تقفل الإشعارات من إعدادات موبايلك.</p>
             <p>تقدر تطلب مسح بياناتك في أي وقت.</p>
             <p>
               كلّمنا على واتساب{" "}
@@ -125,7 +125,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         }
       >
         <p>See your details in your wallet, or ask the front desk for a copy. Correct them on your account page or at the desk.</p>
-        <p>Stop messages at any time: tick &quot;Don&apos;t send me WhatsApp messages or announcements&quot; on your account page, or tell the desk. Turn notifications off in your wallet.</p>
+        <p>Stop messages at any time: tick &quot;Don&apos;t send me WhatsApp messages or announcements&quot; on your account page, or tell the desk. Turn notifications off in your phone&apos;s settings.</p>
         <p>Ask us to delete your data at any time.</p>
         <p>
           Message us on WhatsApp at{" "}
