@@ -180,7 +180,8 @@ async function apiLogin(request, email, password) {
       await act(p2, view, R, MOD.wallet, "wallet.signed_out_guidance", async () => {
         await p2.goto(base + "/portal/wallet");
         await p2.waitForURL(/\/login/);
-        await p2.getByText(/Members without a password/).waitFor();
+        await p2.getByText(/there is no password/).waitFor();
+        await p2.getByRole("link", { name: /Send me my wallet link on WhatsApp/ }).waitFor();
       });
       await act(p2, view, R, MOD.checkin, "checkin.signed_out_guidance", async () => {
         await p2.goto(base + "/portal/wallet?checkin=SHEIKH_ZAYED&room=3&via=qr");
@@ -325,7 +326,7 @@ async function apiLogin(request, email, password) {
       await act(page, view, R, MOD.join, "join.staff_preview_not_redirect", async () => {
         await page.goto(base + "/join?source=qr&branch=SHEIKH_ZAYED");
         expect((await path(page)).startsWith("/join"), `redirected to ${await path(page)}`);
-        await page.getByText(/Preview: you are signed in as/).waitFor();
+        await page.getByText(/This is the client sign-up page/).waitFor();
         expect(await page.getByRole("button", { name: /preview/i }).isDisabled(), "submit not disabled");
         await noHScroll(page);
       });
@@ -385,7 +386,7 @@ async function apiLogin(request, email, password) {
         expect(target.pathname === "/join" && target.searchParams.get("source") === "qr" && target.searchParams.get("branch") === "ALMAZA_BAY", `Try it -> ${href}`);
         const popup = await page.context().newPage();
         await popup.goto(base + target.pathname + target.search);
-        await popup.getByText(/Preview: you are signed in as/).waitFor();
+        await popup.getByText(/This is the client sign-up page/).waitFor();
         await popup.close();
         return `href ${href} (production APP_URL; same path opened on the test build)`;
       });

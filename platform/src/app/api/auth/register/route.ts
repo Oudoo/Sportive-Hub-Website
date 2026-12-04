@@ -24,7 +24,7 @@ export const POST = route(async (request) => {
     {
       user,
       referralLink: user.referralCode ? referralLink(user.referralCode) : null,
-      redirectTo: "/portal",
+      redirectTo: "/portal/wallet",
     },
     { status: 201 },
   );

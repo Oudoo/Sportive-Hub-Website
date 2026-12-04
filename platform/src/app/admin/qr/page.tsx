@@ -43,7 +43,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<P
         <Card title="1 · Reception: sign-up QR">
           <p className="text-sm text-olive">New clients scan it, type their name and mobile number, and their membership wallet opens on their phone. They are tagged “joined via QR”{branch ? ` with ${BRANCH_LABELS[branch]} as their branch` : ""}.</p>
           <div className="mt-4 grid gap-5 md:grid-cols-[auto_minmax(0,1fr)] md:items-start">
-            <div className="overflow-hidden rounded-sm border border-charcoal/15 shadow-sm" style={{ width: "210mm", zoom: 0.42 }} aria-label="Poster preview">
+            <div className="overflow-hidden rounded-sm border border-charcoal/15 shadow-sm [zoom:0.34] min-[400px]:[zoom:0.42]" style={{ width: "210mm" }} aria-label="Poster preview">
               <JoinPoster qrSvg={printQrSvg(joinUrl)} address={`${printableHost()}/join`} branch={branch} />
             </div>
             <div className="grid content-start gap-3">

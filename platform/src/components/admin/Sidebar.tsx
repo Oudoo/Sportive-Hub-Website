@@ -47,7 +47,7 @@ function Brand({ home }: { home: string }) {
   return (
     <Link href={home} className="flex items-center gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-      <img src="/logo-milk.png" alt="Sportive Hub" className="h-8 w-auto" />
+      <img src="/brand/logo-milk.png" alt="Sportive Hub" width={138} height={32} fetchPriority="high" className="h-8 w-auto" />
     </Link>
   );
 }

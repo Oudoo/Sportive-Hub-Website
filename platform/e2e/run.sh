@@ -53,6 +53,8 @@ suite() {
 
 echo "=== phone numbers"
 npx tsx e2e/phone.test.ts | tee "$OUT/phone.txt" || failed+=("phone")
+echo "=== apple wallet pass"
+npx tsx e2e/apple-pass.test.ts | tee "$OUT/apple-pass.txt" || failed+=("apple-pass")
 
 suite signup python3 e2e/signup-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite privacy python3 e2e/privacy-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"

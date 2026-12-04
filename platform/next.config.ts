@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: securityHeaders },
       // API responses must never be cached by a browser or an intermediary.
       { source: "/api/(.*)", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      // The small screen logos: phones keep them for a week instead of asking again on every page.
+      { source: "/brand/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
     ];
   },
 };

@@ -12,6 +12,7 @@ import type { WalletData } from "@/lib/services/wallet";
 import { CheckInDrawer, type CheckInPrefill } from "./CheckInDrawer";
 import { StampCard } from "./StampCard";
 import { TicketModal, type Ticket } from "./TicketModal";
+import { WalletPassButtons } from "./WalletPassButtons";
 
 export type WalletJson = Jsonified<WalletData>;
 
@@ -169,6 +170,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
               Checked in {data.pendingCheckIn.roomNumber ? `at room ${data.pendingCheckIn.roomNumber}` : ""} at {BRANCH_LABELS[data.pendingCheckIn.branch]}. The front desk knows you&apos;re here.
             </p>
           )}
+
+          <WalletPassButtons apple={data.appleWallet.configured} google={data.googleWallet.configured} />
         </section>
 
         <div className="grid gap-5">
