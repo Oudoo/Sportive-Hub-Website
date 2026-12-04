@@ -115,7 +115,7 @@ export function JoinForm({
       {staffPreview && (
         <Alert tone="warn">
           <span dir="ltr" lang="en" className="block">
-            Preview: you are signed in as {staffPreview.name} (staff), so this is exactly what clients see, with joining turned off to keep your staff session. To try a real sign-up, open this link in a private window or on a phone that is not signed in.{" "}
+            <strong className="font-medium">This is the client sign-up page</strong>, the one clients see after scanning the reception QR code. You are signed in as {staffPreview.name} (staff), so joining is switched off here. To test a real sign-up, use a phone that is not signed in.{" "}
             <a href={staffPreview.home} className="underline underline-offset-4">
               Back to the dashboard
             </a>

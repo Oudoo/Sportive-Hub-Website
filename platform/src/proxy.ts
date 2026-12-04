@@ -126,7 +126,7 @@ export async function proxy(request: NextRequest) {
 
     if (needsTeam && claims.role === "PATIENT") {
       if (isApi) return json(403, "Staff access required");
-      return NextResponse.redirect(new URL("/portal", publicOrigin(request)));
+      return NextResponse.redirect(new URL("/portal/wallet", publicOrigin(request)));
     }
   }
 
@@ -148,7 +148,7 @@ export const config = {
   matcher: [
     {
       // Everything except static assets, which need neither auth nor a CSP nonce.
-      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|apple-touch-icon.png|logo.png|logo-milk.png|og.png).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|apple-touch-icon.png|logo.png|logo-milk.png|og.png|brand/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

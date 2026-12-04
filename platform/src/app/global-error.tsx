@@ -18,7 +18,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <main className="flex flex-1 items-center justify-center px-4 py-10">
           <div className="w-full max-w-md text-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-            <img src="/logo.png" alt="Sportive Hub, Movement Lab" className="mx-auto mb-8 h-12 w-auto" />
+            <img src="/brand/logo-ink.png" alt="Sportive Hub, Movement Lab" width={208} height={48} className="mx-auto mb-8 h-12 w-auto" />
             <div className="rounded-sm border border-charcoal/15 bg-white/60 p-6 md:p-8">
               <h1 className="text-2xl font-medium tracking-tight">Something went wrong on our side</h1>
               <p className="mt-3 text-sm text-olive">Try again in a moment; if it keeps happening, the front desk can help.</p>

@@ -92,6 +92,19 @@ async function login(page, email, password) {
   await visit(page, "/docs", "Integration API");
   await ctx.close();
 
+  // Admin on a phone: no page may scroll sideways (long patient names in dropdowns, wide tables).
+  ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+  page = await ctx.newPage();
+  await login(page, adminEmail, adminPassword);
+  const phoneWide = [];
+  for (const path of ["/admin", "/admin/scanner", "/admin/sessions", "/admin/patients", "/admin/packs", "/admin/crm", "/admin/qr", "/admin/loyalty", "/admin/loyalty/rewards", "/admin/loyalty/redemptions", "/admin/loyalty/referrals", "/admin/loyalty/ledger", "/admin/loyalty/settings", "/admin/partners", "/admin/team", "/admin/updates", "/admin/integrations", "/admin/activity", "/account", "/docs"]) {
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    const [sw, vw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    if (sw > vw) phoneWide.push(`${path} ${sw}/${vw}`);
+  }
+  check("admin pages fit a 360px phone without sideways scrolling", phoneWide.length === 0, phoneWide.join(", "));
+  await ctx.close();
+
   // Patient
   ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   page = await ctx.newPage();
@@ -107,7 +120,9 @@ async function login(page, email, password) {
   await page.waitForSelector("text=/checked in/i", { timeout: 15000 });
   await page.collectViolations();
   check("member checks in from the room QR", /checked in|front desk knows/i.test(await page.textContent("body")));
-  await visit(page, "/portal", "Your points");
+  await visit(page, "/portal", "Your stamp card");
+  check("/portal opens the wallet (no overview page)", page.url().endsWith("/portal/wallet"), page.url());
+  check("no Overview in the member menu", (await page.locator("header a:has-text('Overview')").count()) === 0);
   await visit(page, "/portal/rewards", "Spend your points");
   await visit(page, "/portal/refer", "How it works");
   await visit(page, "/portal/activity", "Activity");

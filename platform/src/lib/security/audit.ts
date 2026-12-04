@@ -85,6 +85,7 @@ export const ACTIONS = {
   "member.joined": "Member joined (passwordless)",
   "member.link_created": "Wallet link created",
   "member.wallet_saved": "Pass saved to Google Wallet",
+  "member.apple_pass_added": "Card added to Apple Wallet",
   "member.erased": "Member erased at their request",
   "scanner.session_logged": "Session logged from the scanner",
   "scanner.voucher_redeemed": "Voucher redeemed from the scanner",

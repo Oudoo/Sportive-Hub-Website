@@ -13,7 +13,6 @@ type Item = { href: string; label: string; icon: NavIconName; exact?: boolean };
 
 const NAV: Item[] = [
   { href: "/portal/wallet", label: "Wallet", icon: "wallet" },
-  { href: "/portal", label: "Overview", icon: "overview", exact: true },
   { href: "/portal/rewards", label: "Rewards", icon: "rewards" },
   { href: "/portal/refer", label: "Refer & earn", icon: "refer" },
   { href: "/portal/activity", label: "Activity", icon: "history" },
@@ -34,7 +33,7 @@ export function PortalNav({ userName, pendingVouchers, teamLink }: { userName: s
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 md:px-8 md:py-4">
         <Link href="/portal/wallet" className="flex shrink-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-          <img src="/logo.png" alt="Sportive Hub" className="h-8 w-auto" />
+          <img src="/brand/logo-ink.png" alt="Sportive Hub" width={138} height={32} fetchPriority="high" className="h-8 w-auto" />
         </Link>
 
         {/* Wide screens: tabs in the header */}
@@ -80,7 +79,7 @@ export function PortalNav({ userName, pendingVouchers, teamLink }: { userName: s
         onClose={() => setOpen(false)}
         title={
           // eslint-disable-next-line @next/next/no-img-element -- static brand asset
-          <img src="/logo-milk.png" alt="Sportive Hub" className="h-8 w-auto" />
+          <img src="/brand/logo-milk.png" alt="Sportive Hub" width={138} height={32} className="h-8 w-auto" />
         }
       >
         <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-pastel">My membership</div>

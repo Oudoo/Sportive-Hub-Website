@@ -5,11 +5,11 @@
  * assets under /_next/static. Pages and API responses are never cached, so nothing
  * private is kept on a shared device, and signing out really signs out.
  */
-const VERSION = "v2"; // bump to make every client drop its old caches
+const VERSION = "v3"; // bump to make every client drop its old caches
 const SHELL_CACHE = `sh-shell-${VERSION}`;
 const STATIC_CACHE = `sh-static-${VERSION}`;
 const OFFLINE_URL = "/offline";
-const SHELL = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/brand/logo-ink.png", "/brand/logo-milk.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

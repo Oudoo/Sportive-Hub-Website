@@ -12,6 +12,7 @@ import { activePacksFor, packRemaining } from "@/lib/services/packs";
 import { claimOffer, offersForMember } from "@/lib/services/partners";
 import { isPushConfigured, pushPublicKey } from "@/lib/services/push";
 import { expireDueVouchers, listRewards, redemptionBlocker } from "@/lib/services/rewards";
+import { isAppleWalletConfigured } from "@/lib/wallet/apple";
 import { googleWalletSaveUrl, isGoogleWalletConfigured, syncGoogleWalletObject } from "@/lib/wallet/google";
 import type { checkInSchema } from "@/lib/validation";
 import type { z } from "zod";
@@ -72,6 +73,7 @@ export async function getWalletData(user: SafeUser) {
     referral: user.referralCode ? { code: user.referralCode, link: referralLink(user.referralCode), message: referralMessage(user.referralCode, referralLink(user.referralCode), settings.welcomePoints), points: settings.referralPoints, welcomePoints: settings.welcomePoints, trigger: settings.referralTrigger } : null,
     pendingCheckIn,
     googleWallet: { configured: isGoogleWalletConfigured(), saved: !!user.googleWalletObjectId },
+    appleWallet: { configured: isAppleWalletConfigured() },
     push: { configured: isPushConfigured(), publicKey: pushPublicKey() },
     voucherValidityDays: settings.voucherValidityDays,
   };

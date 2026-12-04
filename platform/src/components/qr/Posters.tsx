@@ -45,7 +45,7 @@ const STEPS: Array<[string, string]> = [
 const PERKS: Array<[string, string]> = [
   ["Points every visit", "نقاط مع كل زيارة"],
   ["A gift on a full stamp card", "هدية لما كارت الأختام يكمل"],
-  ["Your home exercise plan", "تمارينك في البيت"],
+  ["Rewards to spend your points on", "مكافآت تستبدل بيها نقاطك"],
   ["Partner perks", "خصومات من شركائنا"],
 ];
 
@@ -125,8 +125,8 @@ export function JoinCards({ qrSvg, address, branch }: { qrSvg: string; address: 
           Scan to join. <span style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontWeight: 400 }}>Every visit counts.</span>
         </div>
         <Ar style={{ fontSize: "15pt", lineHeight: 1.35, fontWeight: 600 }}>امسح الكود وانضم لمكافآت سبورتيف هب</Ar>
-        <div style={{ fontSize: "10pt", lineHeight: 1.4, color: OLIVE }}>Your name and mobile number. Points, a stamp card gift and your home exercises.</div>
-        <Ar style={{ fontSize: "10pt", lineHeight: 1.5, color: OLIVE }}>اسمك ورقم موبايلك بس. نقاط وهدايا وتمارينك في البيت.</Ar>
+        <div style={{ fontSize: "10pt", lineHeight: 1.4, color: OLIVE }}>Your name and mobile number. Points every visit, a stamp card gift and rewards.</div>
+        <Ar style={{ fontSize: "10pt", lineHeight: 1.5, color: OLIVE }}>اسمك ورقم موبايلك بس. نقاط مع كل زيارة وهدية كارت الأختام ومكافآت.</Ar>
       </div>
     </div>
   );

@@ -106,10 +106,10 @@ export default function DocsPage() {
               Object.entries(ops)
                 .filter(([, op]) => op.tag === tag)
                 .map(([method, op]) => (
-                  <article key={method + path} className="rounded-sm border border-charcoal/15 bg-white/60 p-4 md:p-5">
+                  <article key={method + path} className="min-w-0 break-words rounded-sm border border-charcoal/15 bg-white/60 p-4 md:p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-sm px-2 py-0.5 font-mono text-xs uppercase ${METHOD_TONE[method] ?? ""}`}>{method}</span>
-                      <code className="font-mono text-sm">{path}</code>
+                      <code className="min-w-0 break-all font-mono text-sm">{path}</code>
                       <span className="ml-auto text-xs text-olive">{op.scope ? <Code>{op.scope}</Code> : "no key needed"}</span>
                     </div>
                     <h3 className="mt-2 font-medium">{op.summary}</h3>
@@ -195,7 +195,7 @@ export function verify(secret, rawBody, signatureHeader) {
         <h2 className="mb-4 text-2xl font-medium tracking-tight">Schemas</h2>
         <div className="grid gap-4">
           {Object.entries(API_SCHEMAS).map(([name, schema]) => (
-            <article key={name} className="rounded-sm border border-charcoal/15 bg-white/60 p-4 text-sm">
+            <article key={name} className="min-w-0 break-words rounded-sm border border-charcoal/15 bg-white/60 p-4 text-sm">
               <h3 className="font-medium">{name}</h3>
               <div className="mt-2">
                 <SchemaView schema={schema} />

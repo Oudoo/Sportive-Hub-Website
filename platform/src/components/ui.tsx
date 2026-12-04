@@ -17,7 +17,7 @@ export function cx(...classes: Array<string | false | null | undefined>) {
 
 export function Card({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-sm border border-charcoal/15 bg-white/60 p-5 md:p-6", className)}>
+    <section className={cx("min-w-0 rounded-sm border border-charcoal/15 bg-white/60 p-5 md:p-6", className)}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-4">
           {title && <h2 className="text-lg font-medium tracking-tight">{title}</h2>}
@@ -73,7 +73,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx(fieldStyles, className)} />;
+  return <select {...props} className={cx(fieldStyles, "[contain:inline-size]", className)} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

@@ -26,7 +26,7 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
           referralCode: form.get("referralCode"),
         },
       });
-      router.push("/portal");
+      router.push("/portal/wallet");
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not create your account. Try again."));
