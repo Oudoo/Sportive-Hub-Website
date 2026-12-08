@@ -67,6 +67,11 @@ def check(name, condition, info=""):
     print(("PASS " if condition else "FAIL ") + name + (f"  [{str(info)[:300]}]" if info and not condition else ""))
 
 
+def shows_amount(body):
+    """The paid amount logged below (9137 EGP), in any format the page might print it."""
+    return "9137" in body or "9,137" in body or "٩١٣٧" in body
+
+
 PAYMENT_KEYS = {"paidAt", "amountPaid", "paymentMethod", "isComplimentary", "coursePackId", "coursePack"}
 tag = uuid.uuid4().hex[:6]
 
@@ -107,8 +112,8 @@ member = cookie_of(hdr)
 member_id = joined["user"]["id"] if st == 201 else None
 check("member joins", st == 201 and member, f"{st} {joined}")
 
-st, paid, _ = call("POST", "/api/admin/sessions", {"patientId": member_id, "type": "PHYSIOTHERAPY", "startsAt": "2026-12-01T10:00:00+02:00", "status": "COMPLETED", "paid": True, "amountPaid": 900, "paymentMethod": "CASH", "notes": "Lower back, week 1"}, cookie=admin)
-check("admin logs a paid session", st == 201 and paid.get("amountPaid") == 900, f"{st} {paid}")
+st, paid, _ = call("POST", "/api/admin/sessions", {"patientId": member_id, "type": "PHYSIOTHERAPY", "startsAt": "2026-12-01T10:00:00+02:00", "status": "COMPLETED", "paid": True, "amountPaid": 9137, "paymentMethod": "CASH", "notes": "Lower back, week 1"}, cookie=admin)
+check("admin logs a paid session", st == 201 and paid.get("amountPaid") == 9137, f"{st} {paid}")
 
 # --- doctor: procedures yes, payments no -----------------------------------------------------
 st, lst, _ = call("GET", f"/api/admin/sessions?patientId={member_id}", cookie=doctor)
@@ -141,19 +146,19 @@ for path in ["/api/admin/scanner/feed", "/api/admin/packs", "/api/admin/overview
 st, _, _ = call("POST", "/api/admin/patients", {"fullName": "No", "email": f"no-{tag}@example.test"}, cookie=doctor)
 check("doctor can't create patients", st == 403, st)
 
-st, loc, body = page("/admin/sessions", doctor)
+st, loc, body = page(f"/admin/sessions?patientId={member_id}", doctor)
 check("doctor's sessions page loads", st == 200 and "Sessions" in body, st)
-check("doctor's sessions page shows no payment column", ">Payment<" not in body and "To be paid" not in body and "900" not in body, st)
+check("doctor's sessions page shows no payment column", ">Payment<" not in body and "To be paid" not in body and not shows_amount(body), st)
 st, loc, _ = page("/admin/scanner", doctor)
 check("doctor is sent away from the scanner", st in (302, 303, 307, 308) and loc and "/admin/sessions" in loc, f"{st} {loc}")
 st, loc, _ = page("/admin/loyalty", doctor)
 check("doctor is sent away from loyalty", st in (302, 303, 307, 308), f"{st} {loc}")
 st, _, body = page(f"/admin/patients/{member_id}", doctor)
-check("doctor's patient page shows procedures, not payments", st == 200 and "Sessions and procedures" in body and "Lower back, week 1" in body and "900" not in body, st)
+check("doctor's patient page shows procedures, not payments", st == 200 and "Sessions and procedures" in body and "Lower back, week 1" in body and not shows_amount(body), st)
 
 # --- staff can see payments still ------------------------------------------------------------
-st, _, body = page("/admin/sessions", admin)
-check("admin's sessions page still shows payments", st == 200 and ">Payment<" in body, st)
+st, _, body = page(f"/admin/sessions?patientId={member_id}", admin)
+check("admin's sessions page still shows payments", st == 200 and ">Payment<" in body and shows_amount(body), st)
 
 # --- consent: sign, review, the member sees it ---------------------------------------------
 st, w, _ = call("GET", "/api/me/wallet", cookie=member)
