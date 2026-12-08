@@ -13,6 +13,7 @@ import { claimOffer, offersForMember } from "@/lib/services/partners";
 import { isPushConfigured, pushPublicKey } from "@/lib/services/push";
 import { expireDueVouchers, listRewards, redemptionBlocker } from "@/lib/services/rewards";
 import { isAppleWalletConfigured } from "@/lib/wallet/apple";
+import { latestConsent } from "@/lib/services/consents";
 import { googleWalletSaveUrl, isGoogleWalletConfigured, syncGoogleWalletObject } from "@/lib/wallet/google";
 import type { checkInSchema } from "@/lib/validation";
 import type { z } from "zod";
@@ -44,7 +45,7 @@ export function nextRewardHint(user: Pick<SafeUser, "loyaltyPoints" | "lifetimeP
 export async function getWalletData(user: SafeUser) {
   await expireDueVouchers();
   const settings = await getSettings();
-  const [rewards, packs, vouchers, offers, pendingCheckIn, recentPacks, passwordless] = await Promise.all([
+  const [rewards, packs, vouchers, offers, pendingCheckIn, recentPacks, passwordless, consent] = await Promise.all([
     listRewards({ includeInactive: false }),
     activePacksFor(user.id),
     prisma.redemption.findMany({ where: { userId: user.id, status: "PENDING" }, orderBy: { createdAt: "desc" }, select: { id: true, code: true, rewardName: true, pointsSpent: true, source: true, expiresAt: true, createdAt: true, reward: { select: { kind: true, value: true, description: true } } } }),
@@ -52,6 +53,7 @@ export async function getWalletData(user: SafeUser) {
     prisma.checkIn.findFirst({ where: { userId: user.id, status: "PENDING", createdAt: { gte: new Date(Date.now() - 3 * 60 * 60 * 1000) } }, orderBy: { createdAt: "desc" } }),
     prisma.coursePack.findMany({ where: { userId: user.id, status: { in: ["COMPLETED", "EXPIRED"] } }, orderBy: { updatedAt: "desc" }, take: 3, select: { id: true, name: true, totalSessions: true, usedSessions: true, status: true } }),
     isPasswordless(user.id),
+    latestConsent(user.id),
   ]);
   const stampReward = settings.stampRewardId ? rewards.find((r) => r.id === settings.stampRewardId) ?? null : null;
   const perSession = sessionPointsFor(user.lifetimePoints, settings);
@@ -76,6 +78,8 @@ export async function getWalletData(user: SafeUser) {
     appleWallet: { configured: isAppleWalletConfigured() },
     push: { configured: isPushConfigured(), publicKey: pushPublicKey() },
     voucherValidityDays: settings.voucherValidityDays,
+    /** The treatment consent and the clinic's decision, so the member always sees where it stands. */
+    consent: consent ? { status: consent.status, signedAt: consent.signedAt, reviewedAt: consent.reviewedAt, reviewNote: consent.reviewNote } : null,
   };
 }
 

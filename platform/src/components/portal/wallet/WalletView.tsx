@@ -175,6 +175,8 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
         </section>
 
         <div className="grid gap-5">
+          <ConsentStatus consent={data.consent} />
+
           <Section title="Your stamp card" hint="One stamp per visit. Fill the card and the gift lands in your wallet.">
             <StampCard count={data.stamps.count} size={data.stamps.size} rewardName={data.stamps.reward?.name ?? null} cardsCompleted={data.stamps.cardsCompleted} />
           </Section>
@@ -332,5 +334,49 @@ export function WalletView({ data, prefill }: { data: WalletJson; prefill: Check
         }}
       />
     </div>
+  );
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" });
+
+/** Where the member's treatment consent stands: sign it, waiting for the clinic, approved, or a change asked. */
+function ConsentStatus({ consent }: { consent: WalletJson["consent"] }) {
+  const button = "inline-flex min-h-10 items-center rounded-full bg-mist px-4 text-sm font-medium text-ink hover:bg-leaf";
+  if (!consent) {
+    return (
+      <Section title="Treatment consent" hint="Please sign it before your first session. It takes a minute.">
+        <Link href="/portal/consent" className={button}>
+          Sign the consent form
+        </Link>
+      </Section>
+    );
+  }
+  if (consent.status === "APPROVED") {
+    return (
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald/40 bg-emerald/15 px-5 py-4" data-testid="consent-status">
+        <div>
+          <div className="text-sm font-medium">✓ Treatment consent approved</div>
+          <div className="text-xs text-mist/70">The clinic approved it{consent.reviewedAt ? ` on ${day(consent.reviewedAt)}` : ""}. You&apos;re all set.</div>
+        </div>
+        <Link href="/portal/consent" className="text-xs underline underline-offset-4">
+          View
+        </Link>
+      </section>
+    );
+  }
+  if (consent.status === "DECLINED") {
+    return (
+      <Section title="Treatment consent: a change is needed" hint={consent.reviewNote ? `The clinic asked: ${consent.reviewNote}` : "The clinic asked for a change to your consent form."}>
+        <Link href="/portal/consent" className={button}>
+          Sign it again
+        </Link>
+      </Section>
+    );
+  }
+  return (
+    <section className="rounded-2xl border border-mist/10 bg-mist/[0.04] px-5 py-4" data-testid="consent-status">
+      <div className="text-sm font-medium">Treatment consent signed</div>
+      <div className="text-xs text-mist/70">Signed on {day(consent.signedAt)}. The clinic is reviewing it and you&apos;ll see the decision here.</div>
+    </section>
   );
 }

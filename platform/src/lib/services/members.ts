@@ -58,6 +58,8 @@ export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<
             phone,
             role: "PATIENT",
             joinedVia: source,
+            // The join form says "By proceeding, you agree to Sportive Hub's house rules". Integrations don't show it.
+            houseRulesAcceptedAt: source === "api" ? null : new Date(),
             memberCode: generateMemberCode(),
             referralCode: generateReferralCode(),
             focusArea: input.focusArea ?? null,
@@ -165,6 +167,8 @@ export async function eraseMember(userId: string, confirm: string, ctx: ActionCo
     prisma.pushSubscription.deleteMany({ where: { userId: user.id } }),
     prisma.session.updateMany({ where: { patientId: user.id }, data: { title: null, notes: null, externalSource: null, externalId: null } }),
     prisma.coursePack.updateMany({ where: { userId: user.id }, data: { notes: null } }),
+    // Signed consents keep their date and decision (the clinic's record) but lose the name and health notes.
+    prisma.consent.updateMany({ where: { userId: user.id }, data: { signedName: ERASED_NAME, healthNotes: null, reviewNote: null } }),
     prisma.loyaltyTransaction.updateMany({ where: { userId: user.id }, data: { note: null } }),
     prisma.redemption.updateMany({ where: { userId: user.id }, data: { note: null } }),
     prisma.redemption.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "CANCELLED" } }),

@@ -444,7 +444,7 @@ export type PushSendInput = z.infer<typeof pushSendSchema>;
 export const teamCreateSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email,
-  role: z.enum(["ADMIN", "STAFF"]).default("STAFF"),
+  role: z.enum(["ADMIN", "STAFF", "DOCTOR"]).default("STAFF"),
   phone,
   preferredBranch: z.preprocess(emptyToUndefined, z.enum(Branch).optional()),
 });
@@ -453,7 +453,7 @@ export type TeamCreateInput = z.infer<typeof teamCreateSchema>;
 export const teamUpdateSchema = z
   .object({
     fullName: z.string().trim().min(2).max(120),
-    role: z.enum(["ADMIN", "STAFF"]),
+    role: z.enum(["ADMIN", "STAFF", "DOCTOR"]),
     isActive: z.boolean(),
     preferredBranch: z.preprocess(emptyToNull, z.enum(Branch).nullable()),
   })
@@ -541,3 +541,28 @@ export const v1SessionUpdateSchema = sessionUpdateSchema.extend({
   externalId: optionalText(120),
 });
 export type V1SessionUpdateInput = z.infer<typeof v1SessionUpdateSchema>;
+
+// --- Treatment consent --------------------------------------------------------
+
+export const consentSignSchema = z.object({
+  /** The member types their full name as a signature. */
+  signedName: z.string().trim().min(2, "Type your full name to sign").max(120),
+  healthNotes: optionalText(2000),
+  /** Must be ticked: they read the consent and the house rules. */
+  agree: z.literal(true, { error: "Tick the box to agree" }),
+});
+export type ConsentSignInput = z.infer<typeof consentSignSchema>;
+
+/** A paper consent signed at the desk, recorded by the team. */
+export const consentRecordSchema = z.object({
+  signedName: z.string().trim().min(2, "Write the name as signed on the paper form").max(120),
+  healthNotes: optionalText(2000),
+});
+export type ConsentRecordInput = z.infer<typeof consentRecordSchema>;
+
+export const consentReviewSchema = z.object({
+  decision: z.enum(["APPROVED", "DECLINED"]),
+  /** Shown to the member. Required when sending it back. */
+  note: optionalText(500),
+}).refine((value) => value.decision === "APPROVED" || !!value.note, { path: ["note"], message: "Tell the member what to change" });
+export type ConsentReviewInput = z.infer<typeof consentReviewSchema>;

@@ -59,6 +59,7 @@ export async function listPatients(query: PatientsQuery) {
 
 const patientDetailSelect = {
   ...safeUserSelect,
+  houseRulesAcceptedAt: true,
   failedLogins: true,
   lockedUntil: true,
   coursePacks: { orderBy: { purchasedAt: "desc" }, take: 10, select: { id: true, name: true, type: true, totalSessions: true, usedSessions: true, status: true, priceEgp: true, purchasedAt: true, expiresAt: true } },
@@ -315,4 +316,35 @@ export async function upsertPatient(input: V1PatientUpsertInput, ctx: ActionCont
   await audit({ action: "patient.created", actor: ctx.actor, target: { type: "user", id: patient.id }, request: ctx.request, meta: { source: input.externalSource ?? "staff" } });
   await emitEvent("patient.created", { patient: patientPayload(patient, settings), source: input.externalSource ?? "staff" });
   return { patient, created: true };
+}
+
+/**
+ * A patient as a doctor sees them: who they are, their sessions (procedures, practitioner, notes)
+ * and their treatment consent. No payments, packs, vouchers, points or sign-in details.
+ */
+export async function getPatientClinical(id: string) {
+  const patient = await prisma.user.findFirst({
+    where: { id, role: "PATIENT" },
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      email: true,
+      memberCode: true,
+      focusArea: true,
+      preferredBranch: true,
+      isActive: true,
+      doNotMessage: true,
+      createdAt: true,
+      lastVisitAt: true,
+      houseRulesAcceptedAt: true,
+      sessions: {
+        orderBy: { startsAt: "desc" },
+        take: 50,
+        select: { id: true, type: true, branch: true, title: true, startsAt: true, durationMinutes: true, practitioner: true, status: true, notes: true, roomNumber: true },
+      },
+    },
+  });
+  if (!patient) throw new HttpError(404, "Patient not found");
+  return patient;
 }

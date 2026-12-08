@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Sportive Hub Rewards: earn points every time you train or recover with us, spend them on free sessions and perks, and earn more by inviting friends.">
+<meta name="description" content="Sportive Hub Rewards: points and a stamp every time you train or recover with us, a gift on a full stamp card, free sessions and perks, and bonus points for inviting friends. Join with your mobile number.">
 <title>Sportive Hub Rewards</title>
 <meta name="theme-color" content="#595641">
 <link rel="canonical" href="https://sportive-hub.com/rewards">
-<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -121,6 +120,18 @@ section.block .sub{margin-top:10px;color:rgba(40,40,40,.72);max-width:60ch}
 .final .cta{justify-content:center}
 .final .btn.fill{background:var(--milk);color:var(--charcoal);border-color:var(--milk)}
 
+/* hero with the scan-to-join QR */
+.hero-grid{display:grid;gap:28px;align-items:center}
+@media (min-width:760px){.hero-grid{grid-template-columns:1fr 250px}}
+.qr-card{background:var(--milk);color:var(--charcoal);border-radius:18px;padding:18px;text-align:center;width:min(100%,250px);justify-self:center}
+.qr-card .qr-svg{width:100%;height:auto;display:block}
+.qr-card b{display:block;margin-top:10px;font-weight:500}
+.qr-card small{display:block;font-size:12.5px;color:var(--olive)}
+.qr-card a{display:inline-block;margin-top:8px;font-size:12.5px;color:var(--olive);text-underline-offset:3px}
+.stamps{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.stamps span{width:38px;height:38px;border-radius:50%;border:1.5px dashed rgba(89,86,65,.45)}
+.stamps span.on{background:var(--olive);border:0}
+.stamps span.gift{border:1.5px solid var(--sand);display:grid;place-items:center;font-size:18px}
 footer{margin-top:40px;padding:28px 0 calc(env(safe-area-inset-bottom,0px) + 28px);border-top:1px solid var(--rule);font-size:12px;letter-spacing:.06em;color:rgba(40,40,40,.65)}
 footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 footer a{text-decoration:none}
@@ -141,28 +152,43 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
 
 <main>
   <section class="hero">
-    <div class="col">
-      <span class="eyebrow">Sportive Hub Rewards</span>
-      <h1>Members <em>only.</em></h1>
-      <p class="lede">Sportive Hub Rewards lives inside your membership wallet: points for every visit, a stamp card with a gift, course packs, partner perks and your home exercise plan. Join with your name and mobile number, or ask the front desk for an invitation.</p>
-      <div class="cta">
-        <a class="btn fill" href="https://admin.sportive-hub.com/join?source=rewards">Join with your mobile number <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
-        <a class="btn ghost" href="https://admin.sportive-hub.com/login">Got an invitation? Open my wallet</a>
+    <div class="col hero-grid">
+      <div>
+        <span class="eyebrow">Sportive Hub Rewards</span>
+        <h1>Every visit <em>counts.</em></h1>
+        <p class="lede">Earn points and a stamp every time you train or recover with us. Fill your stamp card for a gift, spend your points on free sessions and perks, unlock Silver and Gold, and earn more every time a friend joins.</p>
+        <div class="cta">
+          <a class="btn fill" href="https://admin.sportive-hub.com/join?source=rewards">Join with your mobile number <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+          <a class="btn ghost" href="https://admin.sportive-hub.com/login">Already a member? Open my wallet</a>
+        </div>
+        <p class="lede" style="font-size:15px;margin-top:18px">Free to join. Just your name and mobile number: no password, no app to download.</p>
       </div>
-      <p class="lede" style="font-size:15px;margin-top:18px">Invited members receive a wallet link on WhatsApp; it opens your wallet without a password.</p>
+      <div class="qr-card">
+        <svg class="qr-svg" viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="QR code to join Sportive Hub Rewards"><rect width="41" height="41" fill="#ffffff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM27 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM4 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM36 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM34 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM19 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM35 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM35 20h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM29 22h1v1h-1zM34 22h1v1h-1zM36 22h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM35 23h1v1h-1zM4 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM35 24h1v1h-1zM36 24h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM36 26h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM35 28h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM33 29h1v1h-1zM36 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM17 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM19 33h1v1h-1zM26 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM35 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM16 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM22 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM16 35h1v1h-1zM18 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM13 36h1v1h-1zM14 36h1v1h-1zM17 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM25 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM35 36h1v1h-1z" fill="#282828"/></svg>
+        <b>Scan to join</b>
+        <small>Point your phone camera here</small>
+        <a href="assets/rewards-join-qr.svg" download="Sportive-Hub-Rewards-QR.svg">Download the QR code</a>
+      </div>
     </div>
   </section>
 
-  <!-- Programme details are members-only: shown inside the wallet. Kept here for the launch.
   <section class="block" id="how">
     <div class="col">
       <h2>How it works</h2>
-      <p class="sub">Three steps. No stamps, no cards, nothing to remember: your points follow your sessions.</p>
+      <p class="sub">Three steps. Nothing to carry and nothing to remember: your points follow your sessions.</p>
       <ol class="steps">
-        <li><span class="n">1</span><h3>Create your account</h3><p>Sign up in a minute, or ask the front desk for your sign-in link if you are already a patient. You get your own referral code straight away.</p></li>
-        <li><span class="n">2</span><h3>Earn points every session</h3><p>Physiotherapy, EMS, IV therapy, cupping, lymphatic drainage, women's health: every attended session adds 10 points. Silver members earn 25% more, Gold members 50% more.</p></li>
-        <li><span class="n">3</span><h3>Redeem in your portal</h3><p>Choose a reward on your phone, show the voucher code at the front desk, enjoy. Points never expire.</p></li>
+        <li><span class="n">1</span><h3>Join in a minute</h3><p>Scan the QR at reception or tap Join: your name and mobile number, that's all. Your membership wallet opens straight away on your phone.</p></li>
+        <li><span class="n">2</span><h3>Show your card at every visit</h3><p>Physiotherapy, EMS, IV therapy, cupping, lymphatic drainage, women's health: every attended session adds <b data-k="sessionPoints">10</b> points and a stamp. Silver members earn <span data-k="silverBonusPercent">25</span>% more points, Gold members <span data-k="goldBonusPercent">50</span>% more.</p></li>
+        <li><span class="n">3</span><h3>Spend in your wallet</h3><p>Choose a reward on your phone and show the voucher at the front desk. Points never expire; an unused voucher simply gives your points back.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="block" id="stamps">
+    <div class="col">
+      <h2>A gift on a <em>full</em> card</h2>
+      <p class="sub">Every visit stamps your card. Collect <span data-k="stampCardSize">8</span> stamps and a gift voucher lands in your wallet<span data-k="stampReward"></span>; then a new card starts.</p>
+      <div class="stamps" aria-hidden="true" id="stamp-row"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span><span class="gift">🎁</span></div>
     </div>
   </section>
 
@@ -173,21 +199,21 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
       <div class="tiers">
         <div class="tier">
           <div class="name">Bronze</div>
-          <div class="big">10 pts</div>
+          <div class="big"><span data-k="sessionPoints">10</span> pts</div>
           <div class="from">per session · from day one</div>
-          <ul><li>Welcome bonus when you join with a friend's code</li><li>Access to every reward</li></ul>
+          <ul><li>Points and a stamp every visit</li><li>Access to every reward</li></ul>
         </div>
         <div class="tier">
           <div class="name">Silver</div>
-          <div class="big">+25%</div>
-          <div class="from">from 300 lifetime points</div>
-          <ul><li>Everything in Bronze</li><li>Silver-only rewards, like the IV therapy booster</li></ul>
+          <div class="big">+<span data-k="silverBonusPercent">25</span>%</div>
+          <div class="from">from <span data-k="silverMin">300</span> lifetime points</div>
+          <ul><li>Everything in Bronze</li><li>Silver-only rewards and partner perks</li></ul>
         </div>
         <div class="tier gold">
           <div class="name">Gold</div>
-          <div class="big">+50%</div>
-          <div class="from">from 800 lifetime points</div>
-          <ul><li>Everything in Silver</li><li>Gold-only rewards, like a free assessment for a friend</li></ul>
+          <div class="big">+<span data-k="goldBonusPercent">50</span>%</div>
+          <div class="from">from <span data-k="goldMin">800</span> lifetime points</div>
+          <ul><li>Everything in Silver</li><li>Gold-only rewards and partner perks</li></ul>
         </div>
       </div>
     </div>
@@ -196,15 +222,15 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
   <section class="block" id="rewards">
     <div class="col">
       <h2>What points buy</h2>
-      <p class="sub">A taste of the catalogue. The full list, with what is new, lives in your portal.</p>
-      <div class="rewards">
+      <p class="sub">A taste of the catalogue. The full list, with what you can redeem today, lives in your wallet.</p>
+      <div class="rewards" id="reward-list">
         <div class="reward"><span class="what">One free session<small>Any 60-minute physiotherapy or EMS session, on us</small></span><span class="dots"></span><span class="pts">100<span>pts</span></span></div>
         <div class="reward"><span class="what">20% off your next package<small>Any package of 4 sessions or more</small></span><span class="dots"></span><span class="pts">60<span>pts</span></span></div>
         <div class="reward"><span class="what">Free cupping add-on<small>With any physiotherapy session</small></span><span class="dots"></span><span class="pts">40<span>pts</span></span></div>
         <div class="reward"><span class="what">IV therapy booster<span class="tag">Silver</span><small>A vitamin booster shot with your next session</small></span><span class="dots"></span><span class="pts">150<span>pts</span></span></div>
         <div class="reward"><span class="what">Bring a friend for free<span class="tag">Gold</span><small>A complimentary assessment for someone who has not visited before</small></span><span class="dots"></span><span class="pts">120<span>pts</span></span></div>
       </div>
-      <p class="note">Rewards and point values can change; your portal always shows the current catalogue and what you can redeem today.</p>
+      <p class="note">Rewards and point values can change; your wallet always shows the current catalogue.</p>
     </div>
   </section>
 
@@ -213,12 +239,12 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
       <h2>Bring a friend, <em>both</em> win</h2>
       <div class="refer">
         <div>
-          <div class="big">+50 points for you</div>
-          <p>Share your code or link from the portal. Your friend gets 25 welcome points the moment they join, and you get 50 points once they have paid for their first session. Invite as many friends as you like.</p>
+          <div class="big">+<span data-k="referralPoints">50</span> points for you</div>
+          <p>Share your invite link from your wallet. Your friend gets <span data-k="welcomePoints">25</span> welcome points when they join, and you get <span data-k="referralPoints">50</span> points <span data-k="referralWhen">once they have paid for their first session</span>. Invite as many friends as you like.</p>
           <span class="code">SPORT-XXXXXX</span>
         </div>
         <div>
-          <p><strong>Where to find it:</strong> sign in, open <em>Refer &amp; earn</em>, and tap <em>Share on WhatsApp</em>. The message is written for you.</p>
+          <p><strong>Where to find it:</strong> open your wallet, tap <em>Refer &amp; earn</em>, then <em>Share on WhatsApp</em>. The message is written for you.</p>
           <p style="margin-top:12px"><strong>At the clinic:</strong> read your code to the front desk when a friend books through you.</p>
         </div>
       </div>
@@ -229,22 +255,22 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
     <div class="col">
       <h2>Good to know</h2>
       <ul class="faq">
-        <li><h3>Do points expire?</h3><p>No. They stay until you spend them.</p></li>
-        <li><h3>I'm already a patient. How do I get in?</h3><p>Ask the front desk, or message us on WhatsApp: we send you a sign-in link where you set your own password.</p></li>
-        <li><h3>How do I use a reward?</h3><p>Redeem it in your portal; you get a voucher code like RW-7KQ2MXP4. Show it when you arrive and the team applies it.</p></li>
-        <li><h3>Is my data safe?</h3><p>Your account is protected by HTTPS, optional two-step sign-in, and we only store what the programme needs: your name, contact details and your sessions.</p></li>
+        <li><h3>Is there a password or an app?</h3><p>No. Your wallet opens on the phone you joined with. On a new phone, ask us on WhatsApp for your wallet link.</p></li>
+        <li><h3>I'm already a patient. How do I join?</h3><p>Scan the QR at reception or tap Join with the mobile number you gave us. Your visits count from then on.</p></li>
+        <li><h3>Do points expire?</h3><p>No. They stay until you spend them. A voucher you don't use in time is cancelled and the points come back.</p></li>
+        <li><h3>How do I use a reward?</h3><p>Redeem it in your wallet and show the voucher at the front desk; the team applies it.</p></li>
+        <li><h3>What are the rules?</h3><p>Joining means you agree to our <a href="https://admin.sportive-hub.com/house-rules">house rules</a>. How we look after your data is in our <a href="https://admin.sportive-hub.com/privacy">privacy notice</a>.</p></li>
       </ul>
     </div>
   </section>
-  -->
 
   <div class="col">
     <section class="final">
-      <h2>Already a member? It's all in your <em>wallet.</em></h2>
-      <p>Points, stamps, packs, perks and your exercises. Not a member yet? Join in a minute, or ask the front desk to invite you.</p>
+      <h2>Start earning on your <em>next</em> visit</h2>
+      <p>Join in a minute with your mobile number. Your wallet opens straight away and your next session already counts.</p>
       <div class="cta">
         <a class="btn fill" href="https://admin.sportive-hub.com/join?source=rewards">Join with your mobile number <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
-        <a class="btn ghost" href="https://wa.me/201035555380?text=Hi%20Sportive%20Hub%2C%20I%27d%20like%20an%20invitation%20to%20the%20rewards%20programme." target="_blank" rel="noopener">Ask for an invitation</a>
+        <a class="btn ghost" href="https://wa.me/201035555380?text=Hi%20Sportive%20Hub%2C%20I%27d%20like%20my%20rewards%20wallet%20link." target="_blank" rel="noopener">Ask for my wallet link</a>
       </div>
     </section>
   </div>
@@ -253,9 +279,28 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
 <footer>
   <div class="col row">
     <span>© 2026 Sportive Hub · Movement Lab</span>
-    <span><a href="index.html">Website</a> · <a href="links.html">Links</a> · <a href="https://admin.sportive-hub.com/login">Member sign-in</a></span>
+    <span><a href="index.html">Website</a> · <a href="links.html">Links</a> · <a href="/house-rules">House rules</a> · <a href="/privacy">Privacy</a> · <a href="https://admin.sportive-hub.com/login">Member sign-in</a></span>
   </div>
 </footer>
 
+<script>
+/* Fill in the programme's live numbers and rewards from the clinic's settings; the defaults above stay if this fails. */
+(function(){
+  if(!window.fetch) return;
+  fetch('https://admin.sportive-hub.com/api/loyalty/programme',{mode:'cors',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(p){
+    if(!p) return;
+    var when={REGISTRATION:'as soon as they join',FIRST_SESSION:'after their first session',FIRST_PAYMENT:'once they have paid for their first session'};
+    var v={sessionPoints:p.sessionPoints,silverBonusPercent:p.silverBonusPercent,goldBonusPercent:p.goldBonusPercent,silverMin:p.silverMin,goldMin:p.goldMin,stampCardSize:p.stampCardSize,referralPoints:p.referralPoints,welcomePoints:p.welcomePoints,referralWhen:when[p.referralTrigger],stampReward:p.stampReward?' ('+p.stampReward+')':''};
+    document.querySelectorAll('[data-k]').forEach(function(el){var k=el.getAttribute('data-k'); if(v[k]!==undefined&&v[k]!==null) el.textContent=String(v[k]);});
+    var row=document.getElementById('stamp-row');
+    if(row&&p.stampCardSize>1&&p.stampCardSize<=16){var h='';for(var i=0;i<p.stampCardSize-1;i++)h+='<span'+(i<3?' class="on"':'')+'></span>';row.innerHTML=h+'<span class="gift">🎁</span>';}
+    var list=document.getElementById('reward-list');
+    if(list&&p.rewards&&p.rewards.length){
+      var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+      list.innerHTML=p.rewards.slice(0,6).map(function(r){return '<div class="reward"><span class="what">'+esc(r.name)+(r.minTier&&r.minTier!=='BRONZE'?'<span class="tag">'+(r.minTier==='GOLD'?'Gold':'Silver')+'</span>':'')+(r.description?'<small>'+esc(r.description)+'</small>':'')+'</span><span class="dots"></span><span class="pts">'+Number(r.cost)+'<span>pts</span></span></div>'}).join('');
+    }
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>

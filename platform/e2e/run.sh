@@ -60,6 +60,7 @@ suite signup python3 e2e/signup-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD
 suite privacy python3 e2e/privacy-probe.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite loyalty python3 e2e/loyalty-test.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite platform python3 e2e/platform-test.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
+suite consent python3 e2e/consent-doctor-test.py "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD"
 suite pages node e2e/pages-test.js "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" "$DEMO_EMAIL" "$DEMO_PASSWORD"
 suite walkthrough node e2e/walkthrough.js "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" "" "$OUT/walkthrough"
 suite a11y node e2e/a11y.js "$BASE" "$ADMIN_EMAIL" "$ADMIN_PASSWORD" "" "$OUT/a11y.json"

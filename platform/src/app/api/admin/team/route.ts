@@ -11,7 +11,7 @@ export const GET = route(async () => {
 });
 
 /**
- * POST /api/admin/team — Body: { fullName, email, role: "ADMIN" | "STAFF", phone?, preferredBranch? }
+ * POST /api/admin/team — Body: { fullName, email, role: "ADMIN" | "STAFF" | "DOCTOR", phone?, preferredBranch? }
  * Creates the account and returns an invitation link for them to set their password.
  */
 export const POST = route(async (request) => {

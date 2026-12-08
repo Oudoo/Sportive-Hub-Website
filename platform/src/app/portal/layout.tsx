@@ -9,7 +9,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   const user = await getSessionUser();
   if (!user) redirect("/login?next=/portal/wallet");
   const pendingVouchers = await prisma.redemption.count({ where: { userId: user.id, status: "PENDING" } });
-  const teamLink = user.role === "ADMIN" ? { href: "/admin", label: "Admin" } : user.role === "STAFF" ? { href: "/admin/scanner", label: "Scanner" } : null;
+  const teamLink = user.role === "ADMIN" ? { href: "/admin", label: "Admin" } : user.role === "STAFF" ? { href: "/admin/scanner", label: "Scanner" } : user.role === "DOCTOR" ? { href: "/admin/sessions", label: "Sessions" } : null;
 
   return (
     <div className="flex min-h-screen flex-col">

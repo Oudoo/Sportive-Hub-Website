@@ -1,11 +1,12 @@
 import type { SVGProps } from "react";
 
-export type NavIconName = "overview" | "scanner" | "sessions" | "patients" | "packs" | "crm" | "loyalty" | "partners" | "team" | "updates" | "integrations" | "activity" | "qr" | "wallet" | "rewards" | "refer" | "history" | "account" | "menu" | "close";
+export type NavIconName = "overview" | "scanner" | "sessions" | "patients" | "consent" | "packs" | "crm" | "loyalty" | "partners" | "team" | "updates" | "integrations" | "activity" | "qr" | "wallet" | "rewards" | "refer" | "history" | "account" | "menu" | "close";
 
 const PATHS: Record<NavIconName, string> = {
   overview: "M4 5h6v6H4zM14 5h6v4h-6zM14 13h6v6h-6zM4 15h6v4H4z",
   scanner: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10",
   sessions: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4",
+  consent: "M7 3h7l4 4v14H7zM14 3v4h4M9.5 14l2 2 3.5-4",
   patients: "M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3.5 20a5.5 5.5 0 0 1 11 0M16 11a3 3 0 1 0 0-6M20.5 20a5 5 0 0 0-4-4.9",
   packs: "M12 4l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4",
   crm: "M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 9h8M8 12h5",

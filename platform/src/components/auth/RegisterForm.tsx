@@ -56,6 +56,13 @@ export function RegisterForm({ referralCode }: { referralCode?: string }) {
       <Button type="submit" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>
+      <p className="text-center text-sm text-charcoal">
+        By proceeding, you agree to Sportive Hub&apos;s{" "}
+        <a href="/house-rules" target="_blank" rel="noopener" className="underline underline-offset-2">
+          house rules
+        </a>
+        .
+      </p>
       <p className="text-center text-xs text-olive">
         By creating an account you agree to our{" "}
         <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2">

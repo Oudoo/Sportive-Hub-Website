@@ -150,7 +150,7 @@ export const REFERRAL_PENDING_HINT: Record<ReferralTrigger, string> = {
   FIRST_PAYMENT: "Waiting for their first paid session",
 };
 
-export const ROLE_LABELS: Record<Role, string> = { ADMIN: "Admin", STAFF: "Staff", PATIENT: "Patient" };
+export const ROLE_LABELS: Record<Role, string> = { ADMIN: "Admin", STAFF: "Staff", DOCTOR: "Doctor", PATIENT: "Patient" };
 
 export const COURSE_PACK_STATUS_LABELS: Record<CoursePackStatus, string> = {
   ACTIVE: "Active",

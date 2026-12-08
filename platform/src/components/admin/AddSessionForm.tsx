@@ -18,7 +18,8 @@ function nextHourLocal(): string {
 }
 
 /** Posts to /api/admin/sessions and refreshes the list on success. */
-export function AddSessionForm({ patients }: { patients: PatientOption[] }) {
+/** `payments={false}` (doctors): no complimentary or payment fields at all; the server ignores them too. */
+export function AddSessionForm({ patients, payments = true }: { patients: PatientOption[]; payments?: boolean }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);
@@ -46,10 +47,14 @@ export function AddSessionForm({ patients }: { patients: PatientOption[] }) {
           durationMinutes: form.get("durationMinutes"),
           practitioner: form.get("practitioner"),
           notes: form.get("notes"),
-          isComplimentary: form.get("isComplimentary") === "on",
-          paid: form.get("paid") === "on",
-          amountPaid: form.get("amountPaid"),
-          paymentMethod: form.get("paymentMethod"),
+          ...(payments
+            ? {
+                isComplimentary: form.get("isComplimentary") === "on",
+                paid: form.get("paid") === "on",
+                amountPaid: form.get("amountPaid"),
+                paymentMethod: form.get("paymentMethod"),
+              }
+            : {}),
         },
       });
       setSuccess(`Session added for ${session.patient.fullName}.`);
@@ -123,11 +128,14 @@ export function AddSessionForm({ patients }: { patients: PatientOption[] }) {
         <Textarea id="notes" name="notes" maxLength={2000} />
       </Field>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="isComplimentary" className="size-4 accent-olive" />
-        Complimentary session (booked with a redeemed reward)
-      </label>
+      {payments && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="isComplimentary" className="size-4 accent-olive" />
+          Complimentary session (booked with a redeemed reward)
+        </label>
+      )}
 
+      {payments && (
       <div className="grid gap-3 rounded-sm border border-charcoal/15 bg-white/40 p-3">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="paid" className="size-4 accent-olive" />
@@ -149,6 +157,7 @@ export function AddSessionForm({ patients }: { patients: PatientOption[] }) {
         </div>
         <p className="text-xs text-olive">Payment can also be recorded later from the list. A referred patient&apos;s first paid session is what pays their referrer.</p>
       </div>
+      )}
 
       <Button type="submit" disabled={pending} className="justify-self-start">
         {pending ? "Adding…" : "Add session"}

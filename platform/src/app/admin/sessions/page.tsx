@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { BRANCH_LABELS, CHECK_IN_METHOD_LABELS, REFERRAL_TRIGGER_PHRASE, SESSION_TYPE_LABELS, formatDateTime } from "@/lib/format";
 import { getSettings } from "@/lib/loyalty";
 import { requireStaffPage } from "@/lib/auth/page";
+import { canSeePayments } from "@/lib/serialize";
 import { listSessions } from "@/lib/services/sessions";
 import { sessionsQuerySchema } from "@/lib/validation";
 
@@ -22,10 +23,12 @@ const FILTERS = [
 ] as const;
 
 export default async function SessionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireStaffPage("/admin/sessions");
+  const viewer = await requireStaffPage("/admin/sessions", { doctors: true });
+  // Doctors see procedures only: no payment column, no "to be paid" list, no payment fields.
+  const payments = canSeePayments(viewer.role);
   const raw = await searchParams;
   const parsed = sessionsQuerySchema.safeParse(raw);
-  const query = parsed.success ? parsed.data : sessionsQuerySchema.parse({});
+  const query = { ...(parsed.success ? parsed.data : sessionsQuerySchema.parse({})), ...(payments ? {} : { unpaid: undefined }) };
 
   const [sessions, patients, settings] = await Promise.all([
     listSessions(query),
@@ -42,20 +45,26 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageTitle lede={`Book, reschedule, close out and record payment for sessions. Walk-ins are quicker from the scanner. A referred patient's referrer is paid ${REFERRAL_TRIGGER_PHRASE[settings.referralTrigger]}.`}>
+      <PageTitle
+        lede={
+          payments
+            ? `Book, reschedule, close out and record payment for sessions. Walk-ins are quicker from the scanner. A referred patient's referrer is paid ${REFERRAL_TRIGGER_PHRASE[settings.referralTrigger]}.`
+            : "Book, reschedule and close out sessions. Open a patient for their treatment history and consent form."
+        }
+      >
         Sessions
       </PageTitle>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card title="Add a session">
-          <AddSessionForm patients={patients} />
+          <AddSessionForm patients={patients} payments={payments} />
         </Card>
 
         <Card
           title={`${sessions.total} session${sessions.total === 1 ? "" : "s"}`}
           action={
             <nav aria-label="Filter" className="flex flex-wrap gap-1 text-xs">
-              {FILTERS.map((f) => (
+              {FILTERS.filter((f) => payments || f.key !== "unpaid").map((f) => (
                 <Link
                   key={f.key}
                   href={{ pathname: "/admin/sessions", query: f.params }}
@@ -77,7 +86,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                   <Th>Patient</Th>
                   <Th>Service</Th>
                   <Th>Status</Th>
-                  <Th>Payment</Th>
+                  {payments && <Th>Payment</Th>}
                 </tr>
               </thead>
               <tbody>
@@ -98,10 +107,11 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                     <Td>
                       {SESSION_TYPE_LABELS[s.type]}
                       {s.title && <div className="text-xs text-olive">{s.title}</div>}
-                      {(s.isComplimentary || s.coursePack || s.checkInMethod) && (
+                      {!payments && s.notes && <div className="mt-1 max-w-xs whitespace-pre-line text-xs text-charcoal/80">{s.notes}</div>}
+                      {((payments && (s.isComplimentary || s.coursePack)) || s.checkInMethod) && (
                         <div className="mt-1 flex flex-wrap gap-1">
-                          {s.isComplimentary && <Badge tone="good">Reward</Badge>}
-                          {s.coursePack && <Badge tone="info">Pack · {s.coursePack.usedSessions}/{s.coursePack.totalSessions}</Badge>}
+                          {payments && s.isComplimentary && <Badge tone="good">Reward</Badge>}
+                          {payments && s.coursePack && <Badge tone="info">Pack · {s.coursePack.usedSessions}/{s.coursePack.totalSessions}</Badge>}
                           {s.checkInMethod && <Badge tone="neutral">{CHECK_IN_METHOD_LABELS[s.checkInMethod]}{s.roomNumber ? ` · room ${s.roomNumber}` : ""}</Badge>}
                         </div>
                       )}
@@ -109,9 +119,11 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                     <Td>
                       <SessionStatusControl id={s.id} status={s.status} />
                     </Td>
-                    <Td>
-                      <SessionPaymentControl id={s.id} paidAt={s.paidAt?.toISOString() ?? null} amountPaid={s.amountPaid} paymentMethod={s.paymentMethod} isComplimentary={s.isComplimentary || !!s.coursePackId} />
-                    </Td>
+                    {payments && (
+                      <Td>
+                        <SessionPaymentControl id={s.id} paidAt={s.paidAt?.toISOString() ?? null} amountPaid={s.amountPaid} paymentMethod={s.paymentMethod} isComplimentary={s.isComplimentary || !!s.coursePackId} />
+                      </Td>
+                    )}
                   </tr>
                 ))}
               </tbody>

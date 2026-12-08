@@ -9,14 +9,14 @@ import { createInviteLink, unusablePasswordHash } from "@/lib/services/auth";
 import type { TeamCreateInput, TeamUpdateInput } from "@/lib/validation";
 
 /**
- * The clinic's team: admins and staff. Each person has their own account, so the
+ * The clinic's team: admins, staff (front desk) and doctors (patients and procedures, no payments). Each person has their own account, so the
  * activity log and the scanner feed say who did what. New accounts start without a
  * password and receive an invitation link.
  */
 
 export async function listTeam() {
   return prisma.user.findMany({
-    where: { role: { in: ["ADMIN", "STAFF"] } },
+    where: { role: { in: ["ADMIN", "STAFF", "DOCTOR"] } },
     select: { ...safeUserSelect, _count: { select: { auditLogs: true } } },
     orderBy: [{ role: "asc" }, { fullName: "asc" }],
   });
@@ -47,12 +47,12 @@ export async function createTeamMember(input: TeamCreateInput, ctx: ActionContex
 }
 
 export async function updateTeamMember(id: string, input: TeamUpdateInput, actor: SafeUser, ctx: ActionContext): Promise<SafeUser> {
-  const existing = await prisma.user.findFirst({ where: { id, role: { in: ["ADMIN", "STAFF"] } }, select: { id: true, role: true } });
+  const existing = await prisma.user.findFirst({ where: { id, role: { in: ["ADMIN", "STAFF", "DOCTOR"] } }, select: { id: true, role: true } });
   if (!existing) throw new HttpError(404, "Team member not found");
   if (existing.id === actor.id && (input.isActive === false || (input.role && input.role !== "ADMIN"))) {
     throw new HttpError(409, "You cannot deactivate or demote your own account");
   }
-  if (existing.role === "ADMIN" && (input.role === "STAFF" || input.isActive === false)) {
+  if (existing.role === "ADMIN" && ((input.role && input.role !== "ADMIN") || input.isActive === false)) {
     const admins = await prisma.user.count({ where: { role: "ADMIN", isActive: true } });
     if (admins <= 1) throw new HttpError(409, "Keep at least one active admin");
   }

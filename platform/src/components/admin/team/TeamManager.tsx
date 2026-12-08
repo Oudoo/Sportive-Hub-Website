@@ -82,7 +82,7 @@ export function TeamManager({ team, meId }: { team: Member[]; meId: string }) {
                 {` · ${m._count.auditLogs} actions logged`}
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
-                <Badge tone={m.role === "ADMIN" ? "info" : "good"}>{ROLE_LABELS[m.role]}</Badge>
+                <Badge tone={m.role === "ADMIN" ? "info" : m.role === "DOCTOR" ? "warn" : "good"}>{ROLE_LABELS[m.role]}</Badge>
                 {!m.isActive && <Badge tone="bad">Deactivated</Badge>}
                 {m.totpEnabledAt && <Badge tone="neutral">2FA on</Badge>}
               </div>
@@ -91,6 +91,7 @@ export function TeamManager({ team, meId }: { team: Member[]; meId: string }) {
               <div className="flex flex-wrap items-center gap-1">
                 <Select aria-label={`Role of ${m.fullName}`} value={m.role} disabled={pending !== null} onChange={(event) => run(`role:${m.id}`, () => api(`/api/admin/team/${m.id}`, { method: "PATCH", body: { role: event.target.value } }).then(() => undefined))} className="w-auto py-1">
                   <option value="STAFF">Staff</option>
+                  <option value="DOCTOR">Doctor</option>
                   <option value="ADMIN">Admin</option>
                 </Select>
                 <Button variant={m.isActive ? "danger" : "secondary"} className="min-h-8 px-2" disabled={pending !== null} onClick={() => confirm(`${m.isActive ? "Deactivate" : "Reactivate"} ${m.fullName}?`) && run(`active:${m.id}`, () => api(`/api/admin/team/${m.id}`, { method: "PATCH", body: { isActive: !m.isActive } }).then(() => undefined))}>
@@ -112,9 +113,10 @@ export function TeamManager({ team, meId }: { team: Member[]; meId: string }) {
             <Field label="Email" htmlFor="tm-email" error={error?.field("email")}>
               <Input id="tm-email" name="email" type="email" required />
             </Field>
-            <Field label="Role" htmlFor="tm-role" error={error?.field("role")} hint="Staff: scanner, sessions, patients, packs, WhatsApp list">
+            <Field label="Role" htmlFor="tm-role" error={error?.field("role")} hint="Staff: scanner, sessions, patients, packs, WhatsApp list. Doctor: patients, sessions and consent forms, without any payment details.">
               <Select id="tm-role" name="role" defaultValue="STAFF">
                 <option value="STAFF">Staff</option>
+                <option value="DOCTOR">Doctor</option>
                 <option value="ADMIN">Admin</option>
               </Select>
             </Field>

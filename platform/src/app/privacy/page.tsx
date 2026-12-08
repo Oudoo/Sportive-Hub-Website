@@ -56,12 +56,14 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           <>
             <p>لما تنضم: اسمك ورقم موبايلك، ولو حبيت: إيميلك، والجزء اللي بتشتغل عليه في جسمك، وفرعك، وكود الدعوة.</p>
             <p>وإنت بتستخدم العضوية: زياراتك وجلساتك (التاريخ، النوع، الفرع، المعالج، حالة الدفع، والملاحظات اللي بيكتبها الفريق)، ونقاطك وأختامك وقسائمك وباقاتك، وعروض الشركاء اللي بتاخدها، وتسجيل وصولك (الفرع والغرفة والوقت).</p>
+            <p>لو وقّعت موافقة العلاج: الاسم اللي وقّعت بيه، والتاريخ، وأي ملاحظات صحية بتختار تكتبها، ومين في العيادة راجعها. الملاحظات الصحية بيشوفها فريق العيادة بس.</p>
             <p>بيانات تقنية: ملف دخول (كوكي) على موبايلك، وسجل أمان لعمليات الدخول والتعديلات (الوقت وعنوان الـIP ونوع المتصفح). ولو فعّلت الإشعارات أو حفظت الكارت في Google Wallet: عنوان الإشعارات ورقم الكارت.</p>
           </>
         }
       >
         <p>When you join: your name and mobile number, and if you choose: your email, the body area you are working on, your branch and a referral code.</p>
         <p>As you use your membership: your visits and sessions (date, type, branch, therapist, payment status, and notes the team adds), your points, stamps, vouchers and course packs, partner offers you claim, and your check-ins (branch, room, time).</p>
+        <p>If you sign the treatment consent: the name you signed with, the date, any health notes you choose to add, and who at the clinic reviewed it. Only the clinic&rsquo;s team sees your health notes.</p>
         <p>Technical details: a sign-in cookie on your phone, and a security log of sign-ins and changes (time, IP address, browser). If you turn on notifications or save your card to Google Wallet: the notification address and the pass id.</p>
       </Section>
 

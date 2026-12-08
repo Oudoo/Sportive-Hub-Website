@@ -14,7 +14,7 @@ import { getEnv } from "@/lib/env";
  */
 
 /** Kept as a plain union (not the Prisma enum) so proxy.ts does not pull in the database client. */
-export type SessionRole = "ADMIN" | "STAFF" | "PATIENT";
+export type SessionRole = "ADMIN" | "STAFF" | "DOCTOR" | "PATIENT";
 
 export type SessionClaims = {
   /** User id */
@@ -68,7 +68,7 @@ export async function verifySessionToken(token: string): Promise<SessionClaims |
   if (!payload || typeof payload.sub !== "string") return null;
   // A purpose token (2FA challenge, invitation) must never pass as a session.
   if (payload.purpose !== undefined) return null;
-  if (payload.role !== "ADMIN" && payload.role !== "STAFF" && payload.role !== "PATIENT") return null;
+  if (payload.role !== "ADMIN" && payload.role !== "STAFF" && payload.role !== "DOCTOR" && payload.role !== "PATIENT") return null;
   return {
     sub: payload.sub,
     role: payload.role,

@@ -7,7 +7,7 @@ import { patientsQuerySchema, v1PatientUpsertSchema } from "@/lib/validation";
 
 /** GET /api/admin/patients?q=&page=&perPage= — searchable, paginated patient list. */
 export const GET = route(async (request) => {
-  await requireStaff();
+  await requireStaff({ doctors: true });
   const query = parseQuery(request.nextUrl, patientsQuerySchema);
   return ok(await listPatients(query));
 });

@@ -371,3 +371,23 @@ export async function upsertExternalSession(input: V1SessionUpsertInput, ctx: Ac
   }
   return { session: await createSession(fields, ctx), created: true };
 }
+
+// --- Doctors: procedures without payments -------------------------------------
+
+/** Session fields that say what was paid, how, or that it was free or prepaid. Doctors never get these. */
+const PAYMENT_KEYS = ["paidAt", "amountPaid", "paymentMethod", "isComplimentary", "coursePackId", "coursePack"] as const;
+type PaymentKey = (typeof PAYMENT_KEYS)[number];
+
+/** A session as a doctor sees it: the procedure, who and when, never what was paid or how. */
+export function withoutPayment<T extends object>(session: T): Omit<T, PaymentKey> {
+  const copy = { ...session } as Record<string, unknown>;
+  for (const key of PAYMENT_KEYS) delete copy[key];
+  return copy as Omit<T, PaymentKey>;
+}
+
+/** What a doctor may set on a session: everything except the payment, complimentary and prepaid-pack fields. */
+export function paymentFieldsRemoved<T extends Partial<SessionCreateInput>>(input: T): T {
+  const copy: Record<string, unknown> = { ...input };
+  for (const key of ["paid", "paidAt", "amountPaid", "paymentMethod", "isComplimentary", "coursePackId"]) delete copy[key];
+  return copy as T;
+}
