@@ -9,7 +9,7 @@ import { patientsQuerySchema } from "@/lib/validation";
 export const metadata: Metadata = { title: "Patients" };
 
 export default async function PatientsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireStaffPage("/admin/patients");
+  await requireStaffPage("/admin/patients", { doctors: true });
   const raw = await searchParams;
   const parsed = patientsQuerySchema.safeParse(raw);
   const query = parsed.success ? parsed.data : patientsQuerySchema.parse({});

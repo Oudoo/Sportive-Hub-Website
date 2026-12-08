@@ -9,7 +9,7 @@ import { SideDrawer } from "@/components/nav/SideDrawer";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { cx } from "@/components/ui";
 
-type Item = { href: string; label: string; icon: NavIconName; exact?: boolean; adminOnly?: boolean };
+type Item = { href: string; label: string; icon: NavIconName; exact?: boolean; adminOnly?: boolean; doctors?: boolean };
 type Group = { heading: string; items: Item[] };
 
 const GROUPS: ReadonlyArray<Group> = [
@@ -17,8 +17,9 @@ const GROUPS: ReadonlyArray<Group> = [
     heading: "Front desk",
     items: [
       { href: "/admin/scanner", label: "Scanner", icon: "scanner" },
-      { href: "/admin/sessions", label: "Sessions", icon: "sessions" },
-      { href: "/admin/patients", label: "Patients", icon: "patients" },
+      { href: "/admin/sessions", label: "Sessions", icon: "sessions", doctors: true },
+      { href: "/admin/patients", label: "Patients", icon: "patients", doctors: true },
+      { href: "/admin/consents", label: "Consent forms", icon: "consent", doctors: true },
       { href: "/admin/packs", label: "Course packs", icon: "packs" },
       { href: "/admin/crm", label: "Regulars & WhatsApp", icon: "crm" },
       { href: "/admin/qr", label: "Print QR codes", icon: "qr" },
@@ -56,11 +57,11 @@ function Brand({ home }: { home: string }) {
  * The admin menu: a fixed left sidebar on desktop (icons, grouped), a top bar with a
  * hamburger that opens a left drawer on phones. Staff see the front-desk items only.
  */
-export function Sidebar({ userName, role, twoFactorOn }: { userName: string; role: "ADMIN" | "STAFF"; twoFactorOn: boolean }) {
+export function Sidebar({ userName, role, twoFactorOn }: { userName: string; role: "ADMIN" | "STAFF" | "DOCTOR"; twoFactorOn: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const home = role === "ADMIN" ? "/admin" : "/admin/scanner";
-  const groups = GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => role === "ADMIN" || !item.adminOnly) })).filter((group) => group.items.length > 0);
+  const home = role === "ADMIN" ? "/admin" : role === "DOCTOR" ? "/admin/sessions" : "/admin/scanner";
+  const groups = GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => (role === "DOCTOR" ? item.doctors : role === "ADMIN" || !item.adminOnly)) })).filter((group) => group.items.length > 0);
   const current = groups.flatMap((g) => g.items).find((item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)));
 
   const nav = (
@@ -121,7 +122,7 @@ export function Sidebar({ userName, role, twoFactorOn }: { userName: string; rol
         </div>
       </header>
       <SideDrawer open={open} onClose={() => setOpen(false)} title={<Brand home={home} />}>
-        <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-pastel">{role === "ADMIN" ? "Admin dashboard" : "Front desk"}</div>
+        <div className="mb-4 text-[11px] uppercase tracking-[0.2em] text-pastel">{role === "ADMIN" ? "Admin dashboard" : role === "DOCTOR" ? "Doctor" : "Front desk"}</div>
         {nav}
         {footer}
       </SideDrawer>
@@ -130,7 +131,7 @@ export function Sidebar({ userName, role, twoFactorOn }: { userName: string; rol
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:flex-col md:gap-4 md:overflow-y-auto md:bg-olive md:px-4 md:py-6 md:text-milk">
         <div className="px-3">
           <Brand home={home} />
-          <div className="mt-2 text-[11px] uppercase tracking-[0.2em] text-pastel">{role === "ADMIN" ? "Admin dashboard" : "Front desk"}</div>
+          <div className="mt-2 text-[11px] uppercase tracking-[0.2em] text-pastel">{role === "ADMIN" ? "Admin dashboard" : role === "DOCTOR" ? "Doctor" : "Front desk"}</div>
         </div>
         {nav}
         {footer}

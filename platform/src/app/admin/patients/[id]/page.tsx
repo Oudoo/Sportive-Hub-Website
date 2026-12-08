@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ConsentCard, type ConsentCardData } from "@/components/admin/ConsentCard";
 import { EraseMember } from "@/components/admin/EraseMember";
 import { PatientActions } from "@/components/admin/PatientActions";
 import { PatientSecurity } from "@/components/admin/PatientSecurity";
@@ -22,21 +23,54 @@ import {
   formatEgp,
   formatPoints,
 } from "@/lib/format";
+import { getEnv } from "@/lib/env";
 import { HttpError } from "@/lib/http";
 import { getSettings } from "@/lib/loyalty";
+import { whatsappLink } from "@/lib/member";
 import { referralLink } from "@/lib/referral";
 import { firstNameOf } from "@/lib/serialize";
 import { ERASED_NAME } from "@/lib/services/members";
-import { getPatient } from "@/lib/services/patients";
+import { canReviewConsent, latestConsent, type ConsentView } from "@/lib/services/consents";
+import { getPatient, getPatientClinical } from "@/lib/services/patients";
 import { listRewards, redemptionBlocker } from "@/lib/services/rewards";
 
 export const metadata: Metadata = { title: "Patient" };
 
 const STATUS_TONE = { SCHEDULED: "info", COMPLETED: "good", CANCELLED: "neutral", NO_SHOW: "bad" } as const;
 
+function consentData(consent: ConsentView | null): ConsentCardData | null {
+  if (!consent) return null;
+  return {
+    id: consent.id,
+    version: consent.version,
+    signedName: consent.signedName,
+    method: consent.method,
+    signedAt: consent.signedAt.toISOString(),
+    healthNotes: consent.healthNotes,
+    status: consent.status,
+    reviewedAt: consent.reviewedAt?.toISOString() ?? null,
+    reviewNote: consent.reviewNote,
+    reviewedBy: consent.reviewedBy?.fullName ?? null,
+  };
+}
+
+/** Ready-written WhatsApp messages about the consent, unless the member has no number or asked not to be messaged. */
+function consentMessages(member: { fullName: string; phone: string | null; doNotMessage: boolean }, consent: ConsentView | null) {
+  if (!member.phone || member.doNotMessage) return { askToSign: null, approved: null, declined: null };
+  const name = firstNameOf(member.fullName);
+  const link = new URL("/portal/consent", getEnv().APP_URL).toString();
+  return {
+    askToSign: whatsappLink(member.phone, `Hi ${name}, before your first session please read and sign the Sportive Hub treatment consent in your wallet: ${link}`),
+    approved: whatsappLink(member.phone, `Hi ${name}, your treatment consent at Sportive Hub is approved. You're all set for your sessions. You can see it any time in your wallet: ${link}`),
+    declined: whatsappLink(member.phone, `Hi ${name}, we need a small change to your Sportive Hub consent form${consent?.reviewNote ? `: ${consent.reviewNote}` : "."} You can sign it again here: ${link}`),
+  };
+}
+
 export default async function PatientPage({ params }: { params: Promise<{ id: string }> }) {
-  const viewer = await requireStaffPage("/admin/patients");
+  const viewer = await requireStaffPage("/admin/patients", { doctors: true });
   const { id } = await params;
+  if (viewer.role === "DOCTOR") return <DoctorPatientView id={id} />;
+  const consent = await latestConsent(id);
   const patient = await getPatient(id).catch((error: unknown) => {
     if (error instanceof HttpError && error.status === 404) notFound();
     throw error;
@@ -223,6 +257,16 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </div>
 
         <div className="grid gap-6 content-start">
+          <Card title="Treatment consent">
+            <ConsentCard
+              patientId={patient.id}
+              consent={consentData(consent)}
+              canReview={canReviewConsent(viewer.role)}
+              houseRulesAcceptedAt={patient.houseRulesAcceptedAt?.toISOString() ?? null}
+              whatsapp={consentMessages(patient, consent)}
+            />
+          </Card>
+
           <Card title="Sessions">
             {patient.sessions.length === 0 ? (
               <Empty>No sessions yet.</Empty>
@@ -334,6 +378,92 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
             )}
           </Card>
         </div>
+      </div>
+    </>
+  );
+}
+
+/** What a doctor sees: who the patient is, their consent and their procedures. Never payments, packs, vouchers or points. */
+async function DoctorPatientView({ id }: { id: string }) {
+  const [patient, consent] = await Promise.all([
+    getPatientClinical(id).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === 404) notFound();
+      throw error;
+    }),
+    latestConsent(id),
+  ]);
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <Link href="/admin/patients" className="text-olive underline underline-offset-4">
+          ← All patients
+        </Link>
+      </p>
+      <PageTitle
+        lede={
+          <>
+            <span className="font-mono">{patient.memberCode}</span>
+            {patient.phone ? ` · ${patient.phone}` : ""} · joined {formatDate(patient.createdAt)}
+            {patient.lastVisitAt ? ` · last visit ${formatDate(patient.lastVisitAt)}` : ""}
+            {patient.focusArea ? ` · focus: ${patient.focusArea}` : ""}
+          </>
+        }
+      >
+        {patient.fullName}
+      </PageTitle>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid gap-6 content-start">
+          <Card title="Treatment consent">
+            <ConsentCard
+              patientId={patient.id}
+              consent={consentData(consent)}
+              canReview
+              houseRulesAcceptedAt={patient.houseRulesAcceptedAt?.toISOString() ?? null}
+              whatsapp={consentMessages(patient, consent)}
+            />
+          </Card>
+          {!patient.isActive && (
+            <Card>
+              <Badge tone="bad">Account deactivated</Badge>
+            </Card>
+          )}
+        </div>
+
+        <Card title="Sessions and procedures">
+          {patient.sessions.length === 0 ? (
+            <Empty>No sessions yet.</Empty>
+          ) : (
+            <Table>
+              <thead>
+                <tr>
+                  <Th>When</Th>
+                  <Th>Procedure</Th>
+                  <Th>Status</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {patient.sessions.map((s) => (
+                  <tr key={s.id}>
+                    <Td className="whitespace-nowrap">
+                      {formatDateTime(s.startsAt)}
+                      <div className="text-xs text-olive">{s.durationMinutes} min</div>
+                    </Td>
+                    <Td>
+                      {SESSION_TYPE_LABELS[s.type]}
+                      {s.title && <div className="text-xs text-olive">{s.title}</div>}
+                      {s.practitioner && <div className="text-xs text-olive">with {s.practitioner}</div>}
+                      {s.notes && <div className="mt-1 max-w-md whitespace-pre-line text-xs text-charcoal/80">{s.notes}</div>}
+                    </Td>
+                    <Td>
+                      <Badge tone={STATUS_TONE[s.status]}>{SESSION_STATUS_LABELS[s.status]}</Badge>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </Card>
       </div>
     </>
   );

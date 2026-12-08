@@ -1,14 +1,19 @@
 import { requireAdmin, requireStaff } from "@/lib/auth/session";
 import { ok, parseJson, route, type IdContext } from "@/lib/http";
 import { userContext } from "@/lib/security/context";
-import { getPatient, updatePatient } from "@/lib/services/patients";
+import { canSeePayments } from "@/lib/serialize";
+import { latestConsent } from "@/lib/services/consents";
+import { getPatient, getPatientClinical, updatePatient } from "@/lib/services/patients";
 import { patientUpdateSchema } from "@/lib/validation";
 
 /** GET /api/admin/patients/:id — profile, referrer, referrals, sessions, vouchers, points history, security state. */
 export const GET = route<IdContext>(async (_request, { params }) => {
-  await requireStaff();
+  const viewer = await requireStaff({ doctors: true });
   const { id } = await params;
-  return ok(await getPatient(id));
+  if (canSeePayments(viewer.role)) return ok(await getPatient(id));
+  // Doctors get the clinical record only: no payments, packs, vouchers or points.
+  const patient = await getPatientClinical(id);
+  return ok({ ...patient, consent: await latestConsent(id) });
 });
 
 /** PATCH /api/admin/patients/:id — Body: { fullName?, phone?, isActive?, externalSource?, externalId? } */

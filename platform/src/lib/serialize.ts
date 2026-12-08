@@ -43,7 +43,15 @@ export function firstNameOf(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? "";
 }
 
-/** Admins and staff: the clinic's team, as opposed to members. */
+/** Admins, staff and doctors: the clinic's team, as opposed to members. */
 export function isTeam(role: SafeUser["role"]): boolean {
+  return role === "ADMIN" || role === "STAFF" || role === "DOCTOR";
+}
+
+/**
+ * Who may see what was paid (amounts, methods, paid/unpaid, complimentary and prepaid sessions,
+ * pack prices). Doctors see patients and their procedures, never payments.
+ */
+export function canSeePayments(role: SafeUser["role"]): boolean {
   return role === "ADMIN" || role === "STAFF";
 }

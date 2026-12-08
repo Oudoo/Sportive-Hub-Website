@@ -73,14 +73,19 @@ export async function requireAdmin(): Promise<SafeUser> {
   return user;
 }
 
-/** 403 unless signed in as an admin or a member of staff (reception, therapists, coaches). */
-export async function requireStaff(): Promise<SafeUser> {
+/**
+ * 403 unless signed in as an admin or a member of staff (reception, therapists, coaches).
+ * Doctors are turned away too unless the endpoint opts in with `{ doctors: true }`: they only
+ * reach patients and sessions, and those endpoints hide payments from them.
+ */
+export async function requireStaff(options: { doctors?: boolean } = {}): Promise<SafeUser> {
   const user = await requireUser();
   if (!isTeam(user.role)) throw new HttpError(403, "Staff access required");
+  if (user.role === "DOCTOR" && !options.doctors) throw new HttpError(403, "Doctors can't use this part of the dashboard");
   return user;
 }
 
 /** Where a signed-in user's home is. */
 export function homeFor(user: Pick<SafeUser, "role">): string {
-  return user.role === "PATIENT" ? "/portal/wallet" : user.role === "STAFF" ? "/admin/scanner" : "/admin";
+  return user.role === "PATIENT" ? "/portal/wallet" : user.role === "STAFF" ? "/admin/scanner" : user.role === "DOCTOR" ? "/admin/sessions" : "/admin";
 }

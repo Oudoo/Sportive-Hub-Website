@@ -74,6 +74,7 @@ export async function registerPatient(input: RegisterInput, ctx: ActionContext):
             phone: input.phone ? phoneOr422(input.phone) : input.phone,
             role: "PATIENT",
             joinedVia: "registration",
+            houseRulesAcceptedAt: new Date(),
             memberCode: generateMemberCode(),
             referralCode: generateReferralCode(),
             lastLoginAt: new Date(),

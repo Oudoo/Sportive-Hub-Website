@@ -108,6 +108,10 @@ export const ACTIONS = {
   "team.updated": "Team account edited",
   "export.downloaded": "Data exported",
   "redemption.expired": "Voucher expired, points refunded",
+  "consent.signed": "Treatment consent signed in the wallet",
+  "consent.recorded": "Paper consent recorded at the desk",
+  "consent.approved": "Treatment consent approved",
+  "consent.declined": "Treatment consent sent back for a change",
 } as const;
 
 export type AuditAction = keyof typeof ACTIONS;

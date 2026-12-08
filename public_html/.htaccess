@@ -17,6 +17,7 @@ DirectoryIndex index.html
   RewriteRule ^join/?$ https://admin.sportive-hub.com/join [R=302,L]
   RewriteRule ^checkin/?$ https://admin.sportive-hub.com/checkin [R=302,L]
   RewriteRule ^privacy/?$ https://admin.sportive-hub.com/privacy [R=302,L]
+  RewriteRule ^house-rules/?$ https://admin.sportive-hub.com/house-rules [R=302,L]
 
   # /index.html -> /
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]

@@ -26,6 +26,8 @@ const COPY = {
     failed: "Could not create your membership. Try again.",
     consent: "No password needed. By joining you agree to receive messages about your sessions and rewards, and to our",
     privacy: "privacy notice",
+    rulesBefore: "By proceeding, you agree to Sportive Hub's",
+    rules: "house rules",
   },
   ar: {
     name: "اسمك",
@@ -44,6 +46,8 @@ const COPY = {
     failed: "مقدرناش نعمل عضويتك، جرب تاني.",
     consent: "من غير باسورد. بانضمامك بتوافق إنك تستلم رسايل عن جلساتك ومكافآتك، وعلى",
     privacy: "سياسة الخصوصية",
+    rulesBefore: "بالمتابعة، أنت موافق على",
+    rules: "قواعد سبورتيف هب",
   },
 } as const;
 
@@ -154,6 +158,13 @@ export function JoinForm({
       <Button type="submit" disabled={pending || !!staffPreview}>
         {pending ? t.pending : staffPreview ? `${t.submit} (preview)` : t.submit}
       </Button>
+      <p className="text-center text-sm text-charcoal" data-testid="house-rules-disclaimer">
+        {t.rulesBefore}{" "}
+        <a href={`/house-rules?lang=${lang}`} target="_blank" rel="noopener" className="underline underline-offset-2">
+          {t.rules}
+        </a>
+        .
+      </p>
       <p className="text-center text-xs text-olive">
         {t.consent}{" "}
         <a href={`/privacy?lang=${lang}`} target="_blank" rel="noopener" className="underline underline-offset-2">

@@ -19,6 +19,8 @@ datasource db {
 enum Role {
   ADMIN
   STAFF
+  /// Clinicians: see patients and their sessions (procedures, notes), never payments.
+  DOCTOR
   PATIENT
 }
 
@@ -151,6 +153,19 @@ enum CheckInStatus {
   DISMISSED // not a visit after all
 }
 
+/// Where a treatment consent was signed.
+enum ConsentMethod {
+  ONLINE // the member signed in their wallet
+  DESK   // signed on paper at the clinic and recorded by the team
+}
+
+/// The clinic's review of a signed consent. The member sees this status in their wallet.
+enum ConsentStatus {
+  PENDING  // signed, waiting for the clinic's review
+  APPROVED // the clinic confirmed it; treatment can go ahead
+  DECLINED // the clinic needs something changed; the note says what, and the member signs again
+}
+
 /// Who did something, for the audit log.
 enum ActorType {
   USER
@@ -215,6 +230,10 @@ model User {
   doNotMessage   Boolean   @default(false)
   doNotMessageAt DateTime?
 
+  // --- Clinic policy -------------------------------------------------------
+  /// When the member agreed to the house rules (ticked on joining, or when signing the consent).
+  houseRulesAcceptedAt DateTime?
+
   // --- Referral programme -------------------------------------------------
   /// Shareable code in the form SPORT-XXXXXX. Only patients get one; the team has null.
   referralCode String? @unique @db.VarChar(16)
@@ -247,6 +266,8 @@ model User {
   coursePacks         CoursePack[]
   partnerClaims       PartnerClaim[]
   checkIns            CheckIn[]
+  consents            Consent[]            @relation("ConsentPatient")
+  reviewedConsents    Consent[]            @relation("ConsentReviewer")
   pushSubscriptions   PushSubscription[]
   apiKeys             ApiKey[]
   webhooks            Webhook[]
@@ -261,6 +282,36 @@ model User {
   @@index([role, lifetimePoints])
   @@index([phone])
   @@index([role, lastVisitAt])
+}
+
+/// A signed treatment consent and the clinic's review of it. Each signature is a new row, so the
+/// history stays (a declined consent is followed by a fresh one).
+model Consent {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation("ConsentPatient", fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Which wording was signed (CONSENT_VERSION in src/lib/consent.ts).
+  version    String        @db.VarChar(20)
+  /// The name the member typed as their signature.
+  signedName String        @db.VarChar(120)
+  method     ConsentMethod @default(ONLINE)
+  signedAt   DateTime      @default(now())
+  /// Health conditions the member chose to mention (optional, shown to the clinic only).
+  healthNotes String?      @db.Text
+
+  status       ConsentStatus @default(PENDING)
+  reviewedById String?
+  reviewedBy   User?         @relation("ConsentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  /// Shown to the member with the decision, e.g. what to bring or change.
+  reviewNote   String?       @db.VarChar(500)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, signedAt])
+  @@index([status, signedAt])
 }
 
 /// One-time backup codes for two-factor sign-in. Stored hashed; a used code keeps its row with usedAt set.
