@@ -2,6 +2,7 @@ import type { Branch, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { getSettings, getTier, sessionPointsFor } from "@/lib/loyalty";
 import { MEMBER_CODE_PATTERN, MEMBER_QR_PREFIX, PARTNER_CODE_PATTERN, normalizePhone } from "@/lib/member";
 import { REFERRAL_CODE_PATTERN, normalizeReferralCode } from "@/lib/referral";
@@ -345,6 +346,9 @@ export async function undoAction(auditId: string, actor: SafeUser, ctx: ActionCo
   await prisma.auditLog.update({ where: { id: auditId }, data: { meta: { ...meta, undoneAt: new Date().toISOString(), undoneById: actor.id } as Prisma.InputJsonValue } });
   await audit({ action: "scanner.undo", actor: ctx.actor, target: { type: entry.targetType ?? "audit", id: entry.targetId ?? auditId }, request: ctx.request, meta: { undid: entry.action, auditId } });
   if (meta.patientId) await emitEvent("loyalty.points_changed", { patientId: String(meta.patientId), undo: entry.action });
+  if (meta.patientId) scheduleWalletRefresh(String(meta.patientId));
+  const referral = meta.referral as { referrerId?: string } | null;
+  if (referral?.referrerId) scheduleWalletRefresh(referral.referrerId);
   return { message };
 }
 

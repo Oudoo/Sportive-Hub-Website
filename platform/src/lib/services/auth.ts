@@ -7,6 +7,7 @@ import { getEnv } from "@/lib/env";
 import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { applyReferral, getSettings } from "@/lib/loyalty";
 import { generateMemberCode } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
@@ -102,6 +103,7 @@ export async function registerPatient(input: RegisterInput, ctx: ActionContext):
 
   await audit({ action: "auth.register", actor: { type: "USER", id: user.id }, request: ctx.request, meta: { referred: !!input.referralCode } });
   await emitEvent("patient.created", { patient: patientPayload(user, settings), source: "registration" });
+  if (user.referredById && user.referralQualifiedAt) scheduleWalletRefresh(user.referredById);
   return user;
 }
 

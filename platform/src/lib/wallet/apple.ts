@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createPrivateKey, X509Certificate } from "node:crypto";
 import forge from "node-forge";
 import { getEnv } from "@/lib/env";
 import { APPLE_PASS_IMAGES } from "@/lib/wallet/apple-images";
@@ -22,25 +22,61 @@ import { memberScanUrl } from "@/lib/wallet/scan";
  */
 
 export function isAppleWalletConfigured(): boolean {
-  const e = process.env;
-  return !!(e.APPLE_WALLET_PASS_TYPE_ID && e.APPLE_WALLET_TEAM_ID && e.APPLE_WALLET_CERT_PEM && e.APPLE_WALLET_KEY_PEM && e.APPLE_WALLET_WWDR_PEM);
+  if (!process.env.APPLE_WALLET_CERT_PEM) return false;
+  try {
+    validateAppleSigner();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-const pem = (value: string | undefined) => (value ?? "").replace(/\\n/g, "\n").trim();
+const pem = (value: string | undefined) => (value ?? "").replace(/(?:\\r)?\\n/g, "\n").trim();
 
 export type AppleSigner = { passTypeId: string; teamId: string; certPem: string; keyPem: string; keyPassphrase?: string; wwdrPem: string };
 
 function signerFromEnv(): AppleSigner {
-  if (!isAppleWalletConfigured()) throw new Error("Apple Wallet is not configured");
   const e = process.env;
+  if (!e.APPLE_WALLET_PASS_TYPE_ID || !e.APPLE_WALLET_TEAM_ID || !e.APPLE_WALLET_CERT_PEM || !e.APPLE_WALLET_KEY_PEM || !e.APPLE_WALLET_WWDR_PEM) {
+    throw new Error("Apple Wallet is not configured");
+  }
   return {
-    passTypeId: e.APPLE_WALLET_PASS_TYPE_ID!,
-    teamId: e.APPLE_WALLET_TEAM_ID!,
+    passTypeId: e.APPLE_WALLET_PASS_TYPE_ID.trim(),
+    teamId: e.APPLE_WALLET_TEAM_ID.trim(),
     certPem: pem(e.APPLE_WALLET_CERT_PEM),
     keyPem: pem(e.APPLE_WALLET_KEY_PEM),
     keyPassphrase: e.APPLE_WALLET_KEY_PASSPHRASE || undefined,
     wwdrPem: pem(e.APPLE_WALLET_WWDR_PEM),
   };
+}
+
+/** Check the supplied chain and the Pass Type ID certificate's UID and OU before signing. */
+function signingKey(signer: AppleSigner) {
+  const cert = new X509Certificate(signer.certPem);
+  const wwdr = new X509Certificate(signer.wwdrPem);
+  const now = Date.now();
+  for (const [label, item] of [["Pass Type ID", cert], ["WWDR", wwdr]] as const) {
+    if (!(Date.parse(item.validFrom) <= now && now < Date.parse(item.validTo))) {
+      throw new Error(`Apple Wallet ${label} certificate is outside its validity period`);
+    }
+  }
+  const subject = cert.toLegacyObject().subject;
+  if (subject.UID !== signer.passTypeId || subject.OU !== signer.teamId) {
+    throw new Error("Apple Wallet Pass Type ID or team does not match the certificate");
+  }
+  if (!wwdr.ca || !cert.checkIssued(wwdr) || !cert.verify(wwdr.publicKey)) {
+    throw new Error("Apple Wallet certificate was not issued by the configured WWDR intermediate");
+  }
+  const key = createPrivateKey({ key: signer.keyPem, passphrase: signer.keyPassphrase });
+  if (key.asymmetricKeyType !== "rsa" || !cert.checkPrivateKey(key)) {
+    throw new Error("Apple Wallet private key does not match the signing certificate");
+  }
+  return key;
+}
+
+/** Offline readiness check. Does not expose the decrypted key. */
+export function validateAppleSigner(signer: AppleSigner = signerFromEnv()): void {
+  signingKey(signer);
 }
 
 export type AppleMember = { fullName: string; memberCode: string };
@@ -59,7 +95,7 @@ export function passJson(member: AppleMember, signer: Pick<AppleSigner, "passTyp
     backgroundColor: "rgb(38, 37, 31)",
     labelColor: "rgb(205, 199, 170)",
     sharingProhibited: true,
-    barcodes: [{ format: "PKBarcodeFormatQR", message: memberScanUrl(member.memberCode), messageEncoding: "iso-8859-1", altText: member.memberCode }],
+    barcodes: [{ format: "PKBarcodeFormatQR", message: memberScanUrl(member.memberCode, appUrl), messageEncoding: "iso-8859-1", altText: member.memberCode }],
     // The card comes up on the lock screen near either branch.
     locations: [
       { latitude: 30.0113, longitude: 30.9772, relevantText: "Show your Sportive Hub card at the front desk." }, // Beverly, Sheikh Zayed
@@ -80,17 +116,16 @@ export function passJson(member: AppleMember, signer: Pick<AppleSigner, "passTyp
 }
 
 /** Detached PKCS#7 (CMS) signature of the manifest, with the WWDR certificate in the chain. */
-export function signManifest(manifest: Buffer, signer: Pick<AppleSigner, "certPem" | "keyPem" | "keyPassphrase" | "wwdrPem">): Buffer {
+export function signManifest(manifest: Buffer, signer: AppleSigner): Buffer {
+  const key = signingKey(signer);
   const cert = forge.pki.certificateFromPem(signer.certPem);
   const wwdr = forge.pki.certificateFromPem(signer.wwdrPem);
-  const key = signer.keyPassphrase ? forge.pki.decryptRsaPrivateKey(signer.keyPem, signer.keyPassphrase) : forge.pki.privateKeyFromPem(signer.keyPem);
-  if (!key) throw new Error("Apple Wallet key could not be read (wrong passphrase?)");
   const p7 = forge.pkcs7.createSignedData();
   p7.content = forge.util.createBuffer(manifest.toString("binary"));
   p7.addCertificate(cert);
   p7.addCertificate(wwdr);
   p7.addSigner({
-    key,
+    key: forge.pki.privateKeyFromPem(key.export({ format: "pem", type: "pkcs1" }).toString()),
     certificate: cert,
     digestAlgorithm: forge.pki.oids.sha256,
     authenticatedAttributes: [

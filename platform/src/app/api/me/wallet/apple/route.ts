@@ -12,7 +12,7 @@ export const GET = route(async (request) => {
   const user = await requireUser();
   if (!isAppleWalletConfigured()) throw new HttpError(404, "Apple Wallet is not set up yet");
   const pass = buildApplePass({ fullName: user.fullName, memberCode: user.memberCode });
-  await audit({ action: "member.apple_pass_added", actor: { type: "USER", id: user.id }, request });
+  await audit({ action: "member.apple_pass_issued", actor: { type: "USER", id: user.id }, request });
   return new Response(new Uint8Array(pass), {
     status: 200,
     headers: {

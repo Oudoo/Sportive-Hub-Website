@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { pointsPayload, sessionPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { getSettings, qualifyReferral, recordPoints, sessionPointsFor, type PointsResult, type Tx } from "@/lib/loyalty";
 import { audit } from "@/lib/security/audit";
 import type { ActionContext } from "@/lib/security/context";
@@ -131,6 +132,7 @@ async function paySessionInTx(tx: Tx, input: { patientId: string; settings: Loya
 
 async function emitReferral(session: SessionWithPatient, referral: Referral, via: "FIRST_SESSION" | "FIRST_PAYMENT") {
   if (!referral) return;
+  scheduleWalletRefresh(referral.referrerId);
   await emitEvent("referral.qualified", { referrerId: referral.referrerId, referredPatientId: session.patientId, points: referral.points, sessionId: session.id, via });
   await pushToUser(referral.referrerId, { title: `+${referral.points} points`, body: "A friend you invited just had their first session at Sportive Hub. Thank you!", url: "/portal/wallet", tag: "referral" });
 }
@@ -138,6 +140,7 @@ async function emitReferral(session: SessionWithPatient, referral: Referral, via
 async function afterCompletion(session: SessionWithPatient, outcome: CompletionOutcome, settings: LoyaltySettings) {
   await emitEvent("session.completed", { session: sessionPayload(session), pointsAwarded: outcome.pointsAwarded, stamps: outcome.stamp.count, stampCardCompleted: outcome.stamp.completed });
   if (outcome.points) await emitEvent("loyalty.points_changed", pointsPayload(session.patientId, outcome.points));
+  scheduleWalletRefresh(session.patientId); // A stamp can change even on a zero-point visit.
   await emitReferral(session, outcome.referral, "FIRST_SESSION");
   if (outcome.stamp.completed) {
     await audit({ action: "stampcard.completed", actor: { type: "SYSTEM" }, target: { type: "user", id: session.patientId }, meta: { voucherCode: outcome.stamp.voucherCode } });

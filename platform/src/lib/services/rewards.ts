@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { pointsPayload, redemptionPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { TIER_LABELS, getSettings, getTier, recordPoints, tierAtLeast, type Tx } from "@/lib/loyalty";
 import { generateVoucherCode } from "@/lib/referral";
 import { searchRedemptionIdsByReward, searchUserIds } from "@/lib/search";
@@ -101,7 +102,10 @@ export async function expireDueVouchers(): Promise<number> {
         : null;
     });
     await audit({ action: "redemption.expired", actor: { type: "SYSTEM" }, target: { type: "redemption", id: voucher.id }, meta: { patientId: voucher.userId, points: voucher.pointsSpent } });
-    if (refund) await emitEvent("loyalty.points_changed", pointsPayload(voucher.userId, refund));
+    if (refund) {
+      await emitEvent("loyalty.points_changed", pointsPayload(voucher.userId, refund));
+      scheduleWalletRefresh(voucher.userId);
+    }
   }
   return due.length;
 }
@@ -211,6 +215,7 @@ export async function redeemReward(input: { userId: string; rewardId: string; no
   await audit({ action: "redemption.created", actor: ctx.actor, target: { type: "redemption", id: redemption.id }, request: ctx.request, meta: { patientId: input.userId, reward: redemption.rewardName, points: redemption.pointsSpent, status: redemption.status } });
   await emitEvent("redemption.created", { redemption: redemptionPayload(redemption) });
   await emitEvent("loyalty.points_changed", pointsPayload(input.userId, points));
+  scheduleWalletRefresh(input.userId);
   if (redemption.status === "FULFILLED") await emitEvent("redemption.fulfilled", { redemption: redemptionPayload(redemption) });
   return { redemption, balance: points.balance };
 }
@@ -270,7 +275,10 @@ export async function updateRedemptionStatus(id: string, input: RedemptionStatus
   const action = input.status === "FULFILLED" ? "redemption.fulfilled" : "redemption.cancelled";
   await audit({ action, actor: ctx.actor, target: { type: "redemption", id }, request: ctx.request, meta: { patientId: redemption.userId, reward: redemption.rewardName } });
   await emitEvent(action, { redemption: redemptionPayload(redemption) });
-  if (refund) await emitEvent("loyalty.points_changed", pointsPayload(redemption.userId, refund));
+  if (refund) {
+    await emitEvent("loyalty.points_changed", pointsPayload(redemption.userId, refund));
+    scheduleWalletRefresh(redemption.userId);
+  }
   return redemption;
 }
 

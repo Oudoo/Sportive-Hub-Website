@@ -5,8 +5,8 @@ import { getEnv } from "@/lib/env";
  * A dedicated scanner reads the code straight from the URL; a phone's camera app opens
  * the page, so an iPhone at the desk works as a scanner too.
  */
-export function memberScanUrl(memberCode: string): string {
-  return new URL(`/admin/scanner?code=${encodeURIComponent(memberCode)}`, getEnv().APP_URL).toString();
+export function memberScanUrl(memberCode: string, appUrl = getEnv().APP_URL): string {
+  return new URL(`/admin/scanner?code=${encodeURIComponent(memberCode)}`, appUrl).toString();
 }
 
 /** The link printed on a room's NFC tag or QR: opens the wallet and offers a one-tap check-in. */

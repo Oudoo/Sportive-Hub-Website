@@ -7,7 +7,7 @@ import { pageLang, switchLangHref, type Lang } from "@/lib/lang";
 export const metadata: Metadata = { title: "Privacy" };
 
 const WHATSAPP_DISPLAY = "+20 103 555 5380";
-const UPDATED = "29 November 2026";
+const UPDATED = "1 January 2027";
 
 /** One section, in the page's language only. */
 function Section({ lang, title, ar, children, arBody }: { lang: Lang; title: string; ar: string; children: ReactNode; arBody: ReactNode }) {
@@ -39,7 +39,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
       {arabic ? (
         <div className="ar">
           <h1 className="text-3xl font-semibold">خصوصيتك</h1>
-          <p className="mt-2 text-sm text-olive">إزاي سبورتيف هب بتتعامل مع البيانات اللي بتدّيها لنا لعضويتك. آخر تحديث ٢٩ نوفمبر ٢٠٢٦.</p>
+          <p className="mt-2 text-sm text-olive">إزاي سبورتيف هب بتتعامل مع البيانات اللي بتدّيها لنا لعضويتك. آخر تحديث ١ يناير ٢٠٢٧.</p>
         </div>
       ) : (
         <div>
@@ -57,14 +57,14 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
             <p>لما تنضم: اسمك ورقم موبايلك، ولو حبيت: إيميلك، والجزء اللي بتشتغل عليه في جسمك، وفرعك، وكود الدعوة.</p>
             <p>وإنت بتستخدم العضوية: زياراتك وجلساتك (التاريخ، النوع، الفرع، المعالج، حالة الدفع، والملاحظات اللي بيكتبها الفريق)، ونقاطك وأختامك وقسائمك وباقاتك، وعروض الشركاء اللي بتاخدها، وتسجيل وصولك (الفرع والغرفة والوقت).</p>
             <p>لو وقّعت موافقة العلاج: الاسم اللي وقّعت بيه، والتاريخ، وأي ملاحظات صحية بتختار تكتبها، ومين في العيادة راجعها. الملاحظات الصحية بيشوفها فريق العيادة بس.</p>
-            <p>بيانات تقنية: ملف دخول (كوكي) على موبايلك، وسجل أمان لعمليات الدخول والتعديلات (الوقت وعنوان الـIP ونوع المتصفح). ولو فعّلت الإشعارات أو حفظت الكارت في Google Wallet: عنوان الإشعارات ورقم الكارت.</p>
+            <p>بيانات تقنية: ملف دخول (كوكي) على موبايلك، وسجل أمان لعمليات الدخول والتعديلات (الوقت وعنوان الـIP ونوع المتصفح). ولو فعّلت الإشعارات أو طلبت كارت Google Wallet: عنوان الإشعارات ورقم الكارت.</p>
           </>
         }
       >
         <p>When you join: your name and mobile number, and if you choose: your email, the body area you are working on, your branch and a referral code.</p>
         <p>As you use your membership: your visits and sessions (date, type, branch, therapist, payment status, and notes the team adds), your points, stamps, vouchers and course packs, partner offers you claim, and your check-ins (branch, room, time).</p>
         <p>If you sign the treatment consent: the name you signed with, the date, any health notes you choose to add, and who at the clinic reviewed it. Only the clinic&rsquo;s team sees your health notes.</p>
-        <p>Technical details: a sign-in cookie on your phone, and a security log of sign-ins and changes (time, IP address, browser). If you turn on notifications or save your card to Google Wallet: the notification address and the pass id.</p>
+        <p>Technical details: a sign-in cookie on your phone, and a security log of sign-ins and changes (time, IP address, browser). If you turn on notifications or request a Google Wallet card: the notification address and the pass id.</p>
       </Section>
 
       <Section
@@ -91,6 +91,17 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
         }
       >
         <p>Sportive Hub&apos;s team (front desk, therapists, management), each with their own account. Our hosting provider (Hostinger) stores the data on our behalf. If the clinic connects its booking system, membership and session details are shared with it over a secured link.</p>
+      </Section>
+
+      <Section
+        lang={lang}
+        title="Optional wallet cards"
+        ar="كروت المحفظة الاختيارية"
+        arBody={
+          <p>كارت Apple Wallet فيه اسمك وكود العضوية ورمز QR. لما تدوس على زر إضافة الكارت لـ Google Wallet، بنبعت لجوجل اسمك وكود العضوية ورمز QR ونقاطك ومستواك وأختامك والمكافأة الجاية وكود الدعوة علشان نجهّز الكارت، حتى لو ما كمّلتش الحفظ. بنحدّث الكارت لما رصيدك يتغيّر. ملاحظات العلاج مش موجودة على أي كارت.</p>
+        }
+      >
+        <p>Your Apple Wallet card contains your name, member code and QR. When you tap Add to Google Wallet, we send Google your name, member code, QR, points, tier, stamps, next reward and referral code to prepare the card, even if you cancel before saving. We update the Google card as your balance changes. Both cards exclude treatment notes.</p>
       </Section>
 
       <Section

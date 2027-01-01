@@ -6,6 +6,8 @@ and a real database. CI runs all of them on every push (`.github/workflows/ci.ym
 
 | Suite | What it proves |
 | --- | --- |
+| `apple-pass.test.ts` | Uses throwaway certificates to verify identifiers, the chain, ZIP contents, QR, manifest and detached signature. Requires OpenSSL and unzip. |
+| `google-pass.test.ts` | Uses a local fake Google API to verify signed links, simultaneous taps, reuse, balance updates, suspension, reactivation, erasure and failure handling. |
 | `phone.test.ts` | Every way an Egyptian mobile is typed (010…, +20 10…, 0020…, +20 010…, Arabic-Indic digits, pasted from WhatsApp) becomes the same number; junk is rejected. |
 | `signup-probe.py` | The reception QR join, phone formats, duplicates, 40 sign-ups on one clinic Wi-Fi, staff preview, Arabic copy, room check-in signed in and signed out, roles on the QR pages, branded 404. |
 | `privacy-probe.py` | Do-not-message (member and desk), erase (webhook payloads withdrawn, re-import refused, deactivated members), phone validation on staff and API paths, branch and next-path checks. |
