@@ -36,6 +36,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Let the browser hand passes directly to Wallet, including from an installed PWA.
+  if (url.pathname === "/api/me/wallet/apple") return;
 
   // Hashed build assets never change, so serve them from the cache first.
   if (url.pathname.startsWith("/_next/static/")) {

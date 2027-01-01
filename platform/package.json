@@ -27,7 +27,7 @@
     "dotenv": "^18.0.9",
     "jose": "^6.2.15",
     "next": "16.4.5",
-    "node-forge": "^1.4.4",
+    "node-forge": "^1.7.0",
     "prisma": "^7.10.1",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
@@ -45,10 +45,13 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.5"
+      "minimatch": "^11.0.33"
     },
     "@prisma/config": {
       "effect": "^3.22.5"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
     }
   }
 }

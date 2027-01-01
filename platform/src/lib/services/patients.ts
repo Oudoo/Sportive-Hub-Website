@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { HttpError } from "@/lib/http";
 import { patientPayload, pointsPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { applyReferral, getSettings, getTier, recordPoints, type Tx } from "@/lib/loyalty";
 import { generateMemberCode, normalizePhone } from "@/lib/member";
 import { ERASED_NAME, erasedMarker } from "@/lib/services/members";
@@ -118,6 +119,7 @@ export async function updatePatient(id: string, input: PatientUpdateInput, ctx: 
   });
   await audit({ action: "patient.updated", actor: ctx.actor, target: { type: "user", id }, request: ctx.request, meta: { fields: Object.keys(input) } });
   await emitEvent("patient.updated", { patient: patientPayload(updated, await getSettings()), changed: Object.keys(input) });
+  if (updated.googleWalletObjectId && (input.isActive !== undefined || input.fullName !== undefined)) scheduleWalletRefresh(updated.id);
   return updated;
 }
 
@@ -135,6 +137,7 @@ export async function adjustPatientPoints(id: string, input: PointsAdjustInput, 
   });
   await audit({ action: "points.adjusted", actor: ctx.actor, target: { type: "user", id }, request: ctx.request, meta: { points: input.points, note: input.note } });
   await emitEvent("loyalty.points_changed", pointsPayload(id, result));
+  scheduleWalletRefresh(id);
   return result;
 }
 
@@ -177,7 +180,7 @@ export async function previewCampaign(segment: CampaignInput["segment"]): Promis
 export async function runCampaign(input: CampaignInput, ctx: ActionContext): Promise<{ patients: number; points: number }> {
   const settings = await getSettings();
   const actorId = actingUserId(ctx);
-  const recipients = await prisma.user.findMany({ where: segmentWhere(input.segment, settings), select: { id: true } });
+  const recipients = await prisma.user.findMany({ where: segmentWhere(input.segment, settings), select: { id: true, googleWalletObjectId: true } });
 
   await prisma.$transaction(
     async (tx) => {
@@ -189,6 +192,7 @@ export async function runCampaign(input: CampaignInput, ctx: ActionContext): Pro
   );
 
   await audit({ action: "points.campaign", actor: ctx.actor, request: ctx.request, meta: { segment: input.segment, points: input.points, note: input.note, patients: recipients.length } });
+  scheduleWalletRefresh(recipients.filter((user) => user.googleWalletObjectId).map((user) => user.id));
   return { patients: recipients.length, points: input.points * recipients.length };
 }
 
@@ -288,6 +292,7 @@ export async function upsertPatient(input: V1PatientUpsertInput, ctx: ActionCont
     });
     await audit({ action: "patient.updated", actor: ctx.actor, target: { type: "user", id: patient.id }, request: ctx.request, meta: { via: "upsert" } });
     await emitEvent("patient.updated", { patient: patientPayload(patient, settings), changed: ["upsert"] });
+    if (patient.googleWalletObjectId) scheduleWalletRefresh(patient.id);
     return { patient, created: false };
   }
 
@@ -315,6 +320,7 @@ export async function upsertPatient(input: V1PatientUpsertInput, ctx: ActionCont
 
   await audit({ action: "patient.created", actor: ctx.actor, target: { type: "user", id: patient.id }, request: ctx.request, meta: { source: input.externalSource ?? "staff" } });
   await emitEvent("patient.created", { patient: patientPayload(patient, settings), source: input.externalSource ?? "staff" });
+  if (patient.referredById && patient.referralQualifiedAt) scheduleWalletRefresh(patient.referredById);
   return { patient, created: true };
 }
 

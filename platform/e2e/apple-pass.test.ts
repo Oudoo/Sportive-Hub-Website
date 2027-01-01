@@ -1,17 +1,18 @@
 // Apple Wallet pass: builds a .pkpass with a throwaway certificate and checks what iOS checks:
 // a valid zip, every file listed in manifest.json with the right SHA-1, and a detached PKCS#7
 // signature of the manifest that verifies against the signing certificate.
-// Run: npx tsx e2e/apple-pass.test.ts   (needs openssl on the PATH)
+// Run: npx tsx e2e/apple-pass.test.ts   (needs openssl and unzip on the PATH)
+import { throws } from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, createPrivateKey } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import forge from "node-forge";
 
-process.env.APP_URL ??= "https://admin.sportive-hub.com";
-process.env.DATABASE_URL ??= "mysql://test:test@localhost:3306/test";
-process.env.AUTH_SECRET ??= "test-only-secret-at-least-32-characters-long";
+for (const key of Object.keys(process.env)) if (key.startsWith("APPLE_WALLET_")) delete process.env[key];
+process.env.APP_URL = "https://other.example";
+const appUrl = "https://admin.sportive-hub.com";
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = "") => {
@@ -19,16 +20,21 @@ const check = (name: string, ok: boolean, detail = "") => {
   if (!ok) failures++;
 };
 
-function certificate(subject: string, issuer: { cert: forge.pki.Certificate; key: forge.pki.rsa.PrivateKey } | null) {
+function certificate(subject: string, issuer: { cert: forge.pki.Certificate; key: forge.pki.rsa.PrivateKey } | null, expired = false) {
   const keys = forge.pki.rsa.generateKeyPair(2048);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
   cert.serialNumber = String(Math.floor(Math.random() * 1e9));
   cert.validity.notBefore = new Date(Date.now() - 60_000);
-  cert.validity.notAfter = new Date(Date.now() + 86_400_000);
-  cert.setSubject([{ name: "commonName", value: subject }]);
-  cert.setIssuer([{ name: "commonName", value: issuer ? issuer.cert.subject.getField("CN").value : subject }]);
-  cert.setExtensions(issuer ? [{ name: "basicConstraints", cA: false }, { name: "keyUsage", digitalSignature: true }] : [{ name: "basicConstraints", cA: true }, { name: "keyUsage", keyCertSign: true, cRLSign: true }]);
+  cert.validity.notAfter = new Date(Date.now() + (expired ? -30_000 : 86_400_000));
+  const isPass = subject.startsWith("Pass Type ID:");
+  cert.setSubject(isPass ? [
+    { type: "0.9.2342.19200300.100.1.1", value: "pass.test.sportive" }, // UID
+    { name: "commonName", value: subject },
+    { shortName: "OU", value: "ABCDE12345" },
+  ] : [{ name: "commonName", value: subject }]);
+  cert.setIssuer((issuer?.cert ?? cert).subject.attributes);
+  cert.setExtensions(isPass ? [{ name: "basicConstraints", cA: false }, { name: "keyUsage", digitalSignature: true }] : [{ name: "basicConstraints", cA: true }, { name: "keyUsage", keyCertSign: true, cRLSign: true }]);
   cert.sign(issuer?.key ?? keys.privateKey, forge.md.sha256.create());
   return { cert, key: keys.privateKey };
 }
@@ -37,13 +43,41 @@ function certificate(subject: string, issuer: { cert: forge.pki.Certificate; key
   const { buildApplePass, isAppleWalletConfigured } = await import("../src/lib/wallet/apple");
   check("not configured without the certificate", !isAppleWalletConfigured());
 
-  const wwdr = certificate("Test WWDR", null);
-  const signer = certificate("Pass Type ID: pass.test.sportive", wwdr);
-  const pass = buildApplePass(
-    { fullName: "Mariam Test", memberCode: "SHM-TEST1234" },
-    { passTypeId: "pass.test.sportive", teamId: "ABCDE12345", certPem: forge.pki.certificateToPem(signer.cert), keyPem: forge.pki.privateKeyToPem(signer.key), wwdrPem: forge.pki.certificateToPem(wwdr.cert) },
-    "https://admin.sportive-hub.com",
-  );
+  const root = certificate("Test Root", null);
+  const wwdr = certificate("Test WWDR", root);
+  const cn = "Pass Type ID: pass.test.sportive";
+  const signer = certificate(cn, wwdr);
+  const member = { fullName: "Mariam Test", memberCode: "SHM-TEST1234" };
+  const config = {
+    passTypeId: "pass.test.sportive", teamId: "ABCDE12345",
+    certPem: forge.pki.certificateToPem(signer.cert), keyPem: forge.pki.privateKeyToPem(signer.key),
+    wwdrPem: forge.pki.certificateToPem(wwdr.cert),
+  };
+  throws(() => buildApplePass(member, { ...config, teamId: "WRONG12345" }, appUrl), /team/);
+  throws(() => buildApplePass(member, { ...config, passTypeId: "pass.wrong" }, appUrl), /Pass Type ID/);
+  throws(() => buildApplePass(member, { ...config, keyPem: forge.pki.privateKeyToPem(wwdr.key) }, appUrl), /private key/);
+  const wrongWwdr = certificate("Test WWDR", root);
+  throws(() => buildApplePass(member, { ...config, wwdrPem: forge.pki.certificateToPem(wrongWwdr.cert) }, appUrl), /WWDR/);
+  const expired = certificate(cn, wwdr, true);
+  throws(() => buildApplePass(member, { ...config, certPem: forge.pki.certificateToPem(expired.cert) }, appUrl), /validity/);
+  const expiredWwdr = certificate("Test WWDR", root, true);
+  throws(() => buildApplePass(member, { ...config, wwdrPem: forge.pki.certificateToPem(expiredWwdr.cert) }, appUrl), /WWDR.*validity/);
+  console.log("PASS rejects incorrect identifiers, key, intermediate and expired certificates");
+
+  const passphrase = "fixture only";
+  const encrypted = createPrivateKey(config.keyPem).export({ format: "pem", type: "pkcs8", cipher: "aes-256-cbc", passphrase });
+  Object.assign(process.env, {
+    APPLE_WALLET_PASS_TYPE_ID: config.passTypeId,
+    APPLE_WALLET_TEAM_ID: config.teamId,
+    APPLE_WALLET_CERT_PEM: config.certPem.replace(/\r\n/g, "\\r\\n"),
+    APPLE_WALLET_WWDR_PEM: config.wwdrPem,
+    APPLE_WALLET_KEY_PEM: encrypted.toString().replace(/\n/g, "\\n"),
+    APPLE_WALLET_KEY_PASSPHRASE: "wrong",
+  });
+  check("hides Apple Wallet with the wrong passphrase", !isAppleWalletConfigured());
+  process.env.APPLE_WALLET_KEY_PASSPHRASE = passphrase;
+  check("accepts escaped PEMs and an encrypted PKCS#8 key", isAppleWalletConfigured());
+  const pass = buildApplePass(member, undefined, appUrl);
 
   const dir = mkdtempSync(join(tmpdir(), "pkpass-"));
   try {
@@ -62,27 +96,20 @@ function certificate(subject: string, issuer: { cert: forge.pki.Certificate; key
 
     const json = JSON.parse(readFileSync(join(dir, "x", "pass.json"), "utf8"));
     check("pass.json: ids, serial and store card", json.formatVersion === 1 && json.passTypeIdentifier === "pass.test.sportive" && json.teamIdentifier === "ABCDE12345" && json.serialNumber === "SHM-TEST1234" && json.storeCard?.primaryFields?.[0]?.value === "Mariam Test");
-    check("the QR is the one the front desk scans", json.barcodes?.[0]?.format === "PKBarcodeFormatQR" && json.barcodes[0].message === new URL("/admin/scanner?code=SHM-TEST1234", process.env.APP_URL).toString(), json.barcodes?.[0]?.message);
+    check("the QR and wallet link use the requested app", json.barcodes?.[0]?.format === "PKBarcodeFormatQR" && json.barcodes[0].message === appUrl + "/admin/scanner?code=SHM-TEST1234" && json.storeCard.backFields[0].value === appUrl + "/portal/wallet", json.barcodes?.[0]?.message);
 
-    writeFileSync(join(dir, "signer.pem"), forge.pki.certificateToPem(signer.cert));
-    writeFileSync(join(dir, "ca.pem"), forge.pki.certificateToPem(wwdr.cert));
-    let verified = "";
-    try {
-      verified = execFileSync("openssl", ["smime", "-verify", "-binary", "-inform", "DER", "-in", join(dir, "x", "signature"), "-content", join(dir, "x", "manifest.json"), "-CAfile", join(dir, "ca.pem"), "-purpose", "any", "-out", "/dev/null"], { stdio: ["ignore", "pipe", "pipe"] }).toString();
-      verified = verified || "ok";
-    } catch (error) {
-      verified = String((error as { stderr?: Buffer }).stderr ?? error);
-    }
-    check("the signature verifies against the manifest and the certificate chain", /ok|Verification successful/i.test(verified) && !/failure|error/i.test(verified), verified.slice(0, 200));
+    // Trust the test root only. The CMS must contain both the signer and the intermediate.
+    writeFileSync(join(dir, "ca.pem"), forge.pki.certificateToPem(root.cert));
+    const verify = (content: string) => execFileSync("openssl", [
+      "cms", "-verify", "-binary", "-inform", "DER", "-in", join(dir, "x", "signature"),
+      "-content", content, "-CAfile", join(dir, "ca.pem"), "-purpose", "any",
+    ], { stdio: ["ignore", "pipe", "pipe"] });
+    const original = join(dir, "x", "manifest.json");
+    check("the signature verifies against the manifest and the certificate chain", verify(original).equals(readFileSync(original)));
     const tampered = Buffer.from(readFileSync(join(dir, "x", "manifest.json"), "utf8").replace("pass.json", "pass.jsoN"));
     writeFileSync(join(dir, "tampered.json"), tampered);
-    let rejected = false;
-    try {
-      execFileSync("openssl", ["smime", "-verify", "-binary", "-inform", "DER", "-in", join(dir, "x", "signature"), "-content", join(dir, "tampered.json"), "-CAfile", join(dir, "ca.pem"), "-purpose", "any", "-out", "/dev/null"], { stdio: "ignore" });
-    } catch {
-      rejected = true;
-    }
-    check("a changed manifest no longer verifies", rejected);
+    throws(() => verify(join(dir, "tampered.json")), /verification failure/i);
+    console.log("PASS a changed manifest no longer verifies");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

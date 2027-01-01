@@ -14,7 +14,7 @@ import { isPushConfigured, pushPublicKey } from "@/lib/services/push";
 import { expireDueVouchers, listRewards, redemptionBlocker } from "@/lib/services/rewards";
 import { isAppleWalletConfigured } from "@/lib/wallet/apple";
 import { latestConsent } from "@/lib/services/consents";
-import { googleWalletSaveUrl, isGoogleWalletConfigured, syncGoogleWalletObject } from "@/lib/wallet/google";
+import { expireGoogleWalletObject, googleWalletObjectId, googleWalletSaveUrl, isGoogleWalletConfigured, syncGoogleWalletObject } from "@/lib/wallet/google";
 import type { checkInSchema } from "@/lib/validation";
 import type { z } from "zod";
 
@@ -74,6 +74,7 @@ export async function getWalletData(user: SafeUser) {
     offers: offers.map((o) => ({ ...o, claim: o.claim ? { ...o.claim, qrSvg: qrSvg(o.claim.code, 4) } : null })),
     referral: user.referralCode ? { code: user.referralCode, link: referralLink(user.referralCode), message: referralMessage(user.referralCode, referralLink(user.referralCode), settings.welcomePoints), points: settings.referralPoints, welcomePoints: settings.welcomePoints, trigger: settings.referralTrigger } : null,
     pendingCheckIn,
+    // Legacy API field: saved means an object was issued. Only Google can confirm installation.
     googleWallet: { configured: isGoogleWalletConfigured(), saved: !!user.googleWalletObjectId },
     appleWallet: { configured: isAppleWalletConfigured() },
     push: { configured: isPushConfigured(), publicKey: pushPublicKey() },
@@ -89,19 +90,32 @@ export type WalletData = Awaited<ReturnType<typeof getWalletData>>;
 export async function googleWalletLink(user: SafeUser, ctx: ActionContext): Promise<string> {
   if (!isGoogleWalletConfigured()) throw new HttpError(404, "Google Wallet is not set up yet");
   const [settings, rewards] = await Promise.all([getSettings(), listRewards({ includeInactive: false })]);
-  const url = await googleWalletSaveUrl(user, settings, nextRewardHint(user, rewards, settings));
-  const objectId = `${process.env.GOOGLE_WALLET_ISSUER_ID}.${user.memberCode.replace(/[^A-Za-z0-9]/g, "_")}`;
-  if (user.googleWalletObjectId !== objectId) {
-    await prisma.user.update({ where: { id: user.id }, data: { googleWalletObjectId: objectId } });
-    await audit({ action: "member.wallet_saved", actor: { type: "USER", id: user.id }, request: ctx.request });
+  const objectId = googleWalletObjectId(user.memberCode);
+  let url: string;
+  try {
+    url = await googleWalletSaveUrl(user, settings, nextRewardHint(user, rewards, settings));
+  } catch (error) {
+    // The Google client reports only operation and status, never keys or pass details.
+    console.error("[wallet]", error instanceof Error && error.message.startsWith("Google Wallet") ? error.message : "Google Wallet unavailable");
+    throw new HttpError(502, "Google Wallet could not open this card. Please try again later.");
   }
+  // The account could have been erased while Google processed the request.
+  const linked = await prisma.user.updateMany({
+    where: { id: user.id, isActive: true, memberCode: user.memberCode },
+    data: { googleWalletObjectId: objectId },
+  });
+  if (!linked.count) {
+    await expireGoogleWalletObject(objectId);
+    throw new HttpError(403, "This membership is no longer active");
+  }
+  await audit({ action: "member.google_pass_issued", actor: { type: "USER", id: user.id }, request: ctx.request });
   return url;
 }
 
 /** Pushes the member's balance to their saved Google pass. Best effort, called after points change. */
 export async function refreshGoogleWallet(userId: string): Promise<void> {
   if (!isGoogleWalletConfigured()) return;
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, fullName: true, memberCode: true, referralCode: true, loyaltyPoints: true, lifetimePoints: true, stampCount: true, googleWalletObjectId: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, isActive: true, fullName: true, memberCode: true, referralCode: true, loyaltyPoints: true, lifetimePoints: true, stampCount: true, googleWalletObjectId: true } });
   if (!user?.googleWalletObjectId) return;
   const [settings, rewards] = await Promise.all([getSettings(), listRewards({ includeInactive: false })]);
   await syncGoogleWalletObject(user, settings, nextRewardHint(user, rewards, settings));

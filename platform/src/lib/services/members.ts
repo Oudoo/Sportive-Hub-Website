@@ -7,6 +7,7 @@ import { getEnv } from "@/lib/env";
 import { HttpError } from "@/lib/http";
 import { patientPayload } from "@/lib/integrations/serializers";
 import { emitEvent } from "@/lib/integrations/webhooks";
+import { scheduleWalletRefresh } from "@/lib/wallet/refresh";
 import { applyReferral, getSettings, recordPoints } from "@/lib/loyalty";
 import { generateMemberCode } from "@/lib/member";
 import { generateReferralCode } from "@/lib/referral";
@@ -83,6 +84,7 @@ export async function joinMember(input: JoinInput, ctx: ActionContext): Promise<
 
   await audit({ action: "member.joined", actor: { type: "USER", id: user.id }, request: ctx.request, meta: { source, referred: !!input.referralCode, focusArea: input.focusArea } });
   await emitEvent("patient.created", { patient: patientPayload(user, settings), source });
+  if (user.referredById && user.referralQualifiedAt) scheduleWalletRefresh(user.referredById);
   const link = await memberLinkFor(user);
   return { user, link };
 }
@@ -235,6 +237,7 @@ export async function updateProfile(userId: string, input: ProfileUpdateInput, c
     select: safeUserSelect,
   });
   await audit({ action: "patient.updated", actor: { type: "USER", id: userId }, request: ctx.request, meta: { fields: Object.keys(input), self: true } });
+  if (user.googleWalletObjectId && input.fullName !== undefined) scheduleWalletRefresh(user.id);
   return user;
 }
 
